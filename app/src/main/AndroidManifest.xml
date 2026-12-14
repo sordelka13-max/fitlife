@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <application android:allowBackup="false" android:icon="@drawable/ic_launcher" android:label="FitLife" android:theme="@style/AppTheme">
+        <activity android:name=".HomeActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".MoreActivity" android:exported="false" />
+        <activity android:name=".BodyActivity" android:exported="false" />
+        <activity android:name=".food.MainActivity" android:exported="false" />
+        <activity android:name=".food.AddFoodActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".food.SleepActivity" android:exported="false" />
+        <activity android:name=".food.SettingsActivity" android:exported="false" />
+        <activity android:name=".lift.MainActivity" android:exported="false" />
+        <activity android:name=".lift.WorkoutActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".lift.ProgressActivity" android:exported="false" />
+        <activity android:name=".lift.SettingsActivity" android:exported="false" />
+        <activity android:name=".plan.MainActivity" android:exported="false" />
+        <activity android:name=".plan.EditScheduleActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".plan.TemplateEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".plan.WidgetConfigActivity" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <receiver android:name=".plan.GymWidget" android:exported="true" android:label="План зала (3×5)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.gymschedule.app.REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/gym_widget_info" />
+        </receiver>
+        <receiver android:name=".plan.CustomWidget" android:exported="true" android:label="Свой виджет (код)">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/custom_widget_info" />
+        </receiver>
+        <receiver android:name=".food.CalWidget" android:exported="true" android:label="Калории и сон (4×2)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.kbzhu.app.REFRESH" />
+                <action android:name="com.kbzhu.app.QUICK" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/cal_widget_info" />
+        </receiver>
+        <receiver android:name=".FitWidget" android:exported="true" android:label="Дашборд FitLife (4×2)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.fitlife.app.WATER" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/fit_widget_info" />
+        </receiver>
+    </application>
+</manifest>

@@ -105,6 +105,15 @@ public class MainActivity extends Activity {
         root.addView(acts, Ui.lp(this, 12));
         pr.setOnClickListener(v -> startActivity(new Intent(this, ProgressActivity.class)));
         st.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        Button ne = Ui.button(this, "＋ Своё упражнение", Ui.SOFT, Ui.WHITE);
+        root.addView(ne, Ui.lp(this, 8));
+        ne.setOnClickListener(v -> ExDialog.show(this, "", (nm, gr) -> {
+            JSONObject d2 = Store.db(this);
+            boolean has = false;
+            for (String[] e : Store.library(d2)) if (e[0].equalsIgnoreCase(nm)) has = true;
+            if (!has) Store.addCustom(this, d2, nm, gr);
+            android.widget.Toast.makeText(this, "«" + nm + "» добавлено в список упражнений", android.widget.Toast.LENGTH_SHORT).show();
+        }));
 
         // история
         root.addView(Ui.label(this, "История", 16, Ui.WHITE, true), Ui.lp(this, 20));

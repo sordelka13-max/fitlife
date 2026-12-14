@@ -159,24 +159,45 @@ public class AddFoodActivity extends Activity {
 
     private void portion(final String[] f) {
         final double k = Double.parseDouble(f[1]), pr = Double.parseDouble(f[2]), fa = Double.parseDouble(f[3]), ca = Double.parseDouble(f[4]);
+        final double unitG = f.length > 6 ? Double.parseDouble(f[6]) : 0;
+        final String unit = f.length > 5 ? f[5] : "";
         LinearLayout l = Ui.sheet(this);
         l.addView(Ui.label(this, f[0], 18, Ui.WHITE, true));
-        final EditText g = Ui.edit(this, "100", true);
-        l.addView(g, Ui.lp(this, 12));
+        l.addView(Ui.label(this, "Сколько вы съели? Впишите вес в граммах или выберите ниже:", 13, Ui.DIM, false), Ui.lp(this, 6));
+        final EditText g = Ui.edit(this, unitG > 0 ? Store.fmt(unitG) : "100", true);
+        l.addView(g, Ui.lp(this, 8));
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = new LinearLayout(this);
+        hs.addView(chips);
+        if (unitG > 0) {
+            for (int n = 1; n <= 4; n++) {
+                final double gv = n * unitG;
+                TextView c = Ui.chip(this, n + " " + unit + " · " + Store.fmt(gv) + " г", n == 1);
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+                p.rightMargin = Ui.dp(this, 6);
+                chips.addView(c, p);
+                c.setOnClickListener(x -> g.setText(Store.fmt(gv)));
+            }
+        }
         for (final int v : new int[]{50, 100, 150, 200, 300}) {
-            TextView c = Ui.chip(this, String.valueOf(v), false);
+            TextView c = Ui.chip(this, v + " г", false);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
             p.rightMargin = Ui.dp(this, 6);
             chips.addView(c, p);
             c.setOnClickListener(x -> g.setText(String.valueOf(v)));
         }
-        l.addView(chips, Ui.lp(this, 10));
+        l.addView(hs, Ui.lp(this, 10));
         final TextView pv = Ui.label(this, "", 15, Ui.ACCENT, true);
         l.addView(pv, Ui.lp(this, 14));
         Button ok = Ui.button(this, "Добавить", Ui.ACCENT, Color.BLACK);
         l.addView(ok, Ui.lp(this, 14));
-        final Dialog d = Ui.dialog(this, l);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(l);
+        final Dialog d = Ui.dialog(this, sv);
+        d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        g.requestFocus();
+        g.selectAll();
         final Runnable upd = () -> {
             double w = 0;
             try { w = Double.parseDouble(g.getText().toString().replace(',', '.')); } catch (Exception ignored) { }
@@ -213,7 +234,7 @@ public class AddFoodActivity extends Activity {
         l.addView(Ui.label(this, "Свой продукт (на 100 г)", 18, Ui.WHITE, true));
         final EditText n = Ui.edit(this, q.getText().toString(), false);
         l.addView(n, Ui.lp(this, 10));
-        final EditText k = num(l, "Калории, ккал"), b = num(l, "Белки, г"), j = num(l, "Жиры, г"), u = num(l, "Углеводы, г");
+        final EditText k = num(l, "Калории, ккал"), b = num(l, "Белки, г"), j = num(l, "Жиры, г"), u = num(l, "Углеводы, г"), pw = num(l, "Вес одной штуки или порции, г (необязательно)");
         Button ok = Ui.button(this, "Сохранить", Ui.ACCENT, Color.BLACK);
         l.addView(ok, Ui.lp(this, 14));
         ScrollView sv = new ScrollView(this);
@@ -222,7 +243,7 @@ public class AddFoodActivity extends Activity {
         ok.setOnClickListener(v -> {
             String name = n.getText().toString().trim();
             if (name.isEmpty()) return;
-            Store.addCustom(this, name, val(k), val(b), val(j), val(u));
+            Store.addCustom(this, name, val(k), val(b), val(j), val(u), val(pw));
             d.dismiss();
             q.setText(name);
         });

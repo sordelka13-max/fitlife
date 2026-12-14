@@ -112,9 +112,11 @@ public final class Store {
         return out;
     }
 
-    public static void addCustom(Context c, JSONObject d, String name) {
+    public static void addCustom(Context c, JSONObject d, String name) { addCustom(c, d, name, "Другое"); }
+
+    public static void addCustom(Context c, JSONObject d, String name, String group) {
         JSONObject o = new JSONObject();
-        put(o, "n", name); put(o, "g", "Другое");
+        put(o, "n", name); put(o, "g", group);
         arr(d, "custom").put(o);
         save(c, d);
     }

@@ -90,7 +90,7 @@ public final class Store {
             try {
                 BufferedReader r = new BufferedReader(new InputStreamReader(c.getAssets().open("foods.txt"), "UTF-8"));
                 String ln;
-                while ((ln = r.readLine()) != null) { String[] x = ln.split(";"); if (x.length == 5) builtin.add(x); }
+                while ((ln = r.readLine()) != null) { String[] x = ln.split(";"); if (x.length >= 5) builtin.add(x); }
                 r.close();
             } catch (Exception ignored) { }
         }
@@ -98,14 +98,17 @@ public final class Store {
         JSONArray cu = arr(db(c), "custom");
         for (int i = 0; i < cu.length(); i++) {
             JSONObject o = cu.optJSONObject(i);
-            if (o != null) all.add(0, new String[]{o.optString("n"), fmt(o.optDouble("k")), fmt(o.optDouble("b")), fmt(o.optDouble("j")), fmt(o.optDouble("u"))});
+            if (o == null) continue;
+            double pcw = o.optDouble("p", 0);
+            String[] base = {o.optString("n"), fmt(o.optDouble("k")), fmt(o.optDouble("b")), fmt(o.optDouble("j")), fmt(o.optDouble("u"))};
+            all.add(0, pcw > 0 ? new String[]{base[0], base[1], base[2], base[3], base[4], "шт", fmt(pcw)} : base);
         }
         return all;
     }
 
-    public static void addCustom(Context c, String n, double k, double b, double j, double u) {
+    public static void addCustom(Context c, String n, double k, double b, double j, double u, double pc) {
         JSONObject d = db(c), o = new JSONObject();
-        put(o, "n", n); put(o, "k", k); put(o, "b", b); put(o, "j", j); put(o, "u", u);
+        put(o, "n", n); put(o, "k", k); put(o, "b", b); put(o, "j", j); put(o, "u", u); put(o, "p", pc);
         arr(d, "custom").put(o);
         save(c, d);
     }

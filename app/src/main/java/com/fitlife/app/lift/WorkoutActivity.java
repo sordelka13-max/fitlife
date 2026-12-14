@@ -316,6 +316,8 @@ public class WorkoutActivity extends Activity {
     private void pick() {
         LinearLayout box = Ui.sheet(this);
         box.addView(Ui.label(this, "Выберите упражнение", 18, Ui.WHITE, true));
+        Button mk = Ui.small(this, "＋ Новое упражнение (своё)", Ui.ACCENT, Color.BLACK);
+        box.addView(mk, Ui.lp(this, 10));
         final android.widget.EditText q = Ui.edit(this, "", false);
         q.setHint("Поиск или новое упражнение");
         box.addView(q, Ui.lp(this, 10));
@@ -325,6 +327,15 @@ public class WorkoutActivity extends Activity {
         sv.addView(items);
         box.addView(sv, new LinearLayout.LayoutParams(-1, Ui.dp(this, 360)));
         final Dialog d = Ui.dialog(this, box);
+        mk.setOnClickListener(v -> {
+            d.dismiss();
+            ExDialog.show(this, q.getText().toString().trim(), (nm, gr) -> {
+                boolean has = false;
+                for (String[] e : Store.library(db)) if (e[0].equalsIgnoreCase(nm)) has = true;
+                if (!has) Store.addCustom(this, db, nm, gr);
+                addExercise(nm);
+            });
+        });
         final Runnable[] fill = new Runnable[1];
         fill[0] = () -> {
             items.removeAllViews();

@@ -21,6 +21,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.media.AudioManager;
+import android.media.ToneGenerator;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.List;
@@ -126,7 +128,9 @@ public class WorkoutActivity extends Activity {
                 ((LinearLayout.LayoutParams) restFill.getLayoutParams()).weight = 100;
                 restFill.requestLayout();
                 restEnd = 0;
-                buzz(350);
+                buzz(650);
+                try { ToneGenerator alarm = new ToneGenerator(AudioManager.STREAM_ALARM, 85); alarm.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 900); h.postDelayed(alarm::release, 1100); } catch (Exception ignored) { }
+                restTv.setText("⏰ БУДИЛЬНИК! Время следующего подхода!");
                 h.postDelayed(() -> { if (restEnd == 0) restBar.setVisibility(View.GONE); }, 2500);
             } else {
                 restTv.setText(String.format(Locale.US, "Отдых %02d:%02d", left / 60000, (left / 1000) % 60));

@@ -62,6 +62,8 @@ public class MoreActivity extends Activity {
         row("📅", "План зала 3×5", "упражнения, отметки ✓, дни недели", "Добавить", () -> pin(com.fitlife.app.plan.GymWidget.class));
         row("🧩", "Свой виджет (код)", "создайте собственный дизайн из шаблона", "Добавить", () -> pin(com.fitlife.app.plan.CustomWidget.class));
 
+        root.addView(Ui.label(this, "Персонаж", 17, Ui.WHITE, true), Ui.lp(this, 22));
+        row("◈", "Серийчик и магазин образов", "монеты за рекорды, мемные костюмы", "Открыть", () -> startActivity(new Intent(this, PetActivity.class)));
         root.addView(Ui.label(this, "Разделы", 17, Ui.WHITE, true), Ui.lp(this, 22));
         row("📅", "План недели и шаблоны", "расписание тренировок, свои виджеты", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.plan.MainActivity.class)));
         row("⚖", "Вес тела", "запись и график", "Открыть", () -> startActivity(new Intent(this, BodyActivity.class)));

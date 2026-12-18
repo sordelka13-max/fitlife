@@ -54,8 +54,8 @@ final class Ui {
 
     static void press(View v) {
         v.setOnTouchListener((x, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_DOWN) x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80).start();
-            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(130).start();
+            if (e.getAction() == MotionEvent.ACTION_DOWN) x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(110).start();
+            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(190).start();
             return false;
         });
     }
@@ -67,7 +67,7 @@ final class Ui {
     static void fadeIn(View v, int i) {
         v.setAlpha(0f);
         v.setTranslationY(dp(v.getContext(), 20));
-        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(i, 10) * 40L).setDuration(260).start();
+        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(i, 10) * 40L).setDuration(420).start();
     }
 
     static TextView label(Context c, String t, int size, int color, boolean bold) {

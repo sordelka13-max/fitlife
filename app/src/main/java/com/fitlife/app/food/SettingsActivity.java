@@ -59,6 +59,10 @@ public class SettingsActivity extends Activity {
         sv.addView(root);
         root.addView(Ui.label(this, "⚙ Настройки", 26, Ui.WHITE, true));
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
+        LinearLayout petHint = new LinearLayout(this); petHint.setGravity(Gravity.CENTER_VERTICAL); petHint.setPadding(Ui.dp(this,10),Ui.dp(this,5),Ui.dp(this,10),Ui.dp(this,5)); petHint.setBackground(Ui.shape(this,Ui.CARD,16,Ui.STROKE));
+        com.fitlife.app.PetView petMini = new com.fitlife.app.PetView(this); petMini.setOutfit(com.fitlife.app.PetStore.outfit(this)); petHint.addView(petMini,new LinearLayout.LayoutParams(Ui.dp(this,38),Ui.dp(this,38)));
+        TextView petWords = Ui.label(this, "Серийчик: " + com.fitlife.app.PetStore.mood(this), 11, Ui.WHITE, true); petWords.setPadding(Ui.dp(this,8),0,0,0); petHint.addView(petWords,new LinearLayout.LayoutParams(0,-2,1));
+        root.addView(petHint,Ui.lp(this,10));
 
         root.addView(Ui.label(this, "Профиль и расчёт цели", 18, Ui.WHITE, true), Ui.lp(this, 20));
         chips("Пол", "sex", new String[]{"Мужской", "Женский"}, Store.p(this).getBoolean("male", true) ? 0 : 1);

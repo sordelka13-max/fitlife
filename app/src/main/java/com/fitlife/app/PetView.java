@@ -15,5 +15,12 @@ public class PetView extends View {
  if(outfit.equals("streamer")){p.setColor(0xFFFFD34D); Path crown=new Path(); crown.moveTo(-28,-42); crown.lineTo(-22,-62); crown.lineTo(-4,-48); crown.lineTo(10,-66); crown.lineTo(25,-42); crown.close(); c.drawPath(crown,p);}
  else if(outfit.equals("cabbage")){p.setColor(0xFF70C66B); c.drawCircle(0,-47,18,p); c.drawCircle(-12,-48,11,p); c.drawCircle(12,-48,11,p); p.setColor(0xFF3C9948); c.drawLine(0,-60,0,-35,p);}
  else if(outfit.equals("pixel")){p.setColor(0xFFB88BFF); c.drawRect(-25,-63,25,-47,p); p.setColor(0xFF6B46A6); c.drawRect(-18,-68,18,-60,p);}
+ else if(outfit.equals("banana")){p.setColor(0xFFFFE34F); p.setStrokeWidth(9); p.setStrokeCap(Paint.Cap.ROUND); c.drawArc(-27,-74,27,-24,190,160,false,p);}
+ else if(outfit.equals("toilet")){p.setColor(0xFFEAF5FF); c.drawRoundRect(-25,-66,25,-44,9,9,p); p.setColor(0xFF9AC7E8); c.drawOval(-20,-62,20,-51,p);}
+ else if(outfit.equals("sigma")){p.setColor(0xFF202536); c.drawRect(-34,-23,34,-16,p); p.setColor(0xFF62D7FF); c.drawRect(-24,-17,-5,-12,p); c.drawRect(5,-17,24,-12,p);}
+ else if(outfit.equals("frog")){p.setColor(0xFF65D66E); c.drawCircle(-24,-48,13,p); c.drawCircle(24,-48,13,p); p.setColor(0xFFFFFFFF); c.drawCircle(-24,-48,6,p); c.drawCircle(24,-48,6,p);}
+ else if(outfit.equals("retro")){p.setColor(0xFFFF7AC8); c.drawRoundRect(-32,-66,32,-46,5,5,p); p.setColor(0xFF6B4BC3); c.drawRect(-25,-61,25,-51,p);}
+ else if(outfit.equals("chef")){p.setColor(0xFFFFFFFF); c.drawRoundRect(-27,-59,27,-42,8,8,p); c.drawCircle(-15,-59,10,p); c.drawCircle(0,-65,12,p); c.drawCircle(15,-59,10,p);}
+ else if(outfit.equals("space")){p.setColor(0xFFB6D9FF); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); c.drawCircle(0,-8,43,p); p.setStyle(Paint.Style.FILL); p.setColor(0xFF6E8BFF); c.drawCircle(0,-8,36,p); p.setColor(0xFFFFFFFF); c.drawCircle(-13,-9,7,p); c.drawCircle(13,-9,7,p); }
  c.restore(); }
 }

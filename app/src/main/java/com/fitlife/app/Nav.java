@@ -31,8 +31,10 @@ public final class Nav {
             LinearLayout item=new LinearLayout(a);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
-            Icon icon=new Icon(a,i,on?Ui.ACCENT:Ui.DIM);
-            item.addView(icon,new LinearLayout.LayoutParams(Ui.dp(a,27),Ui.dp(a,25)));
+            String[] glyphs={"🏠","🥗","🏋️","🌙","✨"};
+            TextView icon=Ui.label(a,glyphs[i],27,Ui.WHITE,true);
+            icon.setGravity(Gravity.CENTER);
+            item.addView(icon,new LinearLayout.LayoutParams(Ui.dp(a,42),Ui.dp(a,36)));
             TextView label=Ui.label(a,LB[i],10,on?Ui.ACCENT:Ui.DIM,on);
             label.setPadding(0,Ui.dp(a,3),0,0); item.addView(label);
             item.setPadding(Ui.dp(a,8),Ui.dp(a,5),Ui.dp(a,8),Ui.dp(a,5));

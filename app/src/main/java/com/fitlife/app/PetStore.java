@@ -14,6 +14,8 @@ public final class PetStore {
         String id=outfit(c);
         String[] lines;
         switch(id) {
+            case "rabbit": lines=new String[]{"Капусту сюда, я на диете из мемов!","Уши на месте, капуста при мне.","Морковка? Не, сегодня качаюсь."}; break;
+            case "mell": lines=new String[]{"Чат, зацените мой лук!","Это не донат, это инвестиция в капусту.","Сегодня раздаю только мотивацию."}; break;
             case "cabbage": lines=new String[]{"Я капустный авторитет!","Где мои витамины?","Ква-ква, это бизнес."}; break;
             case "streamer": lines=new String[]{"Чат, вы это видели?","Донатами не отделаешься!","Я сегодня на хайпе."}; break;
             case "rock": lines=new String[]{"Работаем, команда!","Это не баг, это дисциплина.","Скалой стою за твой прогресс."}; break;
@@ -37,14 +39,14 @@ public final class PetStore {
         return true;
     }
     public static String[] dailyIds(Context c) {
-        String[] all={"cabbage","streamer","rock","smaev","pixel","banana","toilet","sigma","frog","retro","chef","space"};
+        String[] all={"rabbit","mell","cabbage","streamer","rock","smaev","pixel","banana","toilet","sigma","frog","retro","chef","space"};
         int day=(int)(System.currentTimeMillis()/86400000L); int start=Math.floorMod(day*7,all.length);
         return new String[]{all[start],all[(start+1)%all.length],all[(start+2)%all.length]};
     }
     public static boolean daily(Context c,String id) { for(String s:dailyIds(c)) if(s.equals(id)) return true; return id.equals("base"); }
     public static String outfitName(Context c) { return name(outfit(c)); }
     public static String name(String id) {
-        switch(id){case "streamer":return "Мелстрой-стайл";case "cabbage":return "Патрик-капусточка";case "rock":return "Скала";case "smaev":return "Смаев";case "pixel":return "Пиксельный босс";case "banana":return "Банановый король";case "toilet":return "Унитазный легенда";case "sigma":return "Сигма-режим";case "frog":return "Жабка вайб";case "retro":return "Ретро-геймер";case "chef":return "Шеф мемов";case "space":return "Космонавт";default:return "Классика";}
+        switch(id){case "rabbit":return "Кролик-капусточка";case "mell":return "Мемный стример";case "streamer":return "Мелстрой-стайл";case "cabbage":return "Патрик-капусточка";case "rock":return "Скала";case "smaev":return "Смаев";case "pixel":return "Пиксельный босс";case "banana":return "Банановый король";case "toilet":return "Унитазный легенда";case "sigma":return "Сигма-режим";case "frog":return "Жабка вайб";case "retro":return "Ретро-геймер";case "chef":return "Шеф мемов";case "space":return "Космонавт";default:return "Классика";}
     }
-    public static int cost(String id){switch(id){case "streamer":return 120;case "cabbage":return 180;case "rock":return 190;case "smaev":return 210;case "pixel":return 90;case "banana":return 110;case "toilet":return 150;case "sigma":return 200;case "frog":return 100;case "retro":return 130;case "chef":return 160;case "space":return 220;default:return 0;}}
+    public static int cost(String id){switch(id){case "rabbit":return 170;case "mell":return 220;case "streamer":return 120;case "cabbage":return 180;case "rock":return 190;case "smaev":return 210;case "pixel":return 90;case "banana":return 110;case "toilet":return 150;case "sigma":return 200;case "frog":return 100;case "retro":return 130;case "chef":return 160;case "space":return 220;default:return 0;}}
 }

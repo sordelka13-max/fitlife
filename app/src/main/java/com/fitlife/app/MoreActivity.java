@@ -30,7 +30,7 @@ public class MoreActivity extends Activity {
         LinearLayout c = Ui.card(this);
         c.setOrientation(LinearLayout.HORIZONTAL);
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.addView(Ui.label(this, icon, 24, Ui.WHITE, false));
+        c.addView(Icons.view(this, icon, 30));
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
@@ -57,27 +57,27 @@ public class MoreActivity extends Activity {
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
 
         root.addView(Ui.label(this, "Виджеты на рабочий стол", 17, Ui.WHITE, true), Ui.lp(this, 18));
-        row("🏠", "Дашборд FitLife 4×2", "кольца, серия, кнопки: тренировка, еда, вода, сон", "Добавить", () -> pin(FitWidget.class));
-        row("🍽", "Калории и сон 4×2", "КБЖУ за день, сон, быстрые +100/+250/+500", "Добавить", () -> pin(com.fitlife.app.food.CalWidget.class));
-        row("📅", "План зала 3×5", "упражнения, отметки ✓, дни недели", "Добавить", () -> pin(com.fitlife.app.plan.GymWidget.class));
-        row("🧩", "Свой виджет (код)", "создайте собственный дизайн из шаблона", "Добавить", () -> pin(com.fitlife.app.plan.CustomWidget.class));
+        row("home", "Дашборд FitLife 4×2", "кольца, серия, кнопки: тренировка, еда, вода, сон", "Добавить", () -> pin(FitWidget.class));
+        row("plate", "Калории и сон 4×2", "КБЖУ за день, сон, быстрые +100/+250/+500", "Добавить", () -> pin(com.fitlife.app.food.CalWidget.class));
+        row("dumbbell", "План зала 3×5", "упражнения, отметки ✓, дни недели", "Добавить", () -> pin(com.fitlife.app.plan.GymWidget.class));
+        row("grid", "Свой виджет (код)", "создайте собственный дизайн из шаблона", "Добавить", () -> pin(com.fitlife.app.plan.CustomWidget.class));
 
-        root.addView(Ui.label(this, "Персонаж", 17, Ui.WHITE, true), Ui.lp(this, 22));
-        row("◈", "Серийчик и магазин образов", "монеты за рекорды, мемные костюмы", "Открыть", () -> startActivity(new Intent(this, PetActivity.class)));
         root.addView(Ui.label(this, "Разделы", 17, Ui.WHITE, true), Ui.lp(this, 22));
-        row("📅", "План недели и шаблоны", "расписание тренировок, свои виджеты", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.plan.MainActivity.class)));
-        row("⚖", "Вес тела", "запись и график", "Открыть", () -> startActivity(new Intent(this, BodyActivity.class)));
-        row("🥗", "Профиль и цели питания", "расчёт КБЖУ, цель сна", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.food.SettingsActivity.class)));
-        row("🏋", "Настройки тренировок", "отдых, шаг веса, цель недели", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.lift.SettingsActivity.class)));
-        row("💧", "Цель воды", Store.waterGoal(this) + " мл в день", "Изменить", () -> Ui.input(this, "Цель воды, мл", String.valueOf(Store.waterGoal(this)), t -> {
+        row("paw", "Питомец и образы", "монеты за рекорды, покупка образов", "Открыть", () -> startActivity(new Intent(this, PetActivity.class)));
+        row("users", "Друзья", "таблица лидеров по кодам", "Открыть", () -> startActivity(new Intent(this, FriendsActivity.class)));
+        row("dumbbell", "План недели и шаблоны", "расписание тренировок, свои виджеты", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.plan.MainActivity.class)));
+        row("scale", "Вес тела", "запись и график", "Открыть", () -> startActivity(new Intent(this, BodyActivity.class)));
+        row("apple", "Профиль и цели питания", "расчёт КБЖУ, цель сна", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.food.SettingsActivity.class)));
+        row("dumbbell", "Настройки тренировок", "отдых, шаг веса, цель недели", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.lift.SettingsActivity.class)));
+        row("drop", "Цель воды", Store.waterGoal(this) + " мл в день", "Изменить", () -> Ui.input(this, "Цель воды, мл", String.valueOf(Store.waterGoal(this)), t -> {
             try { Store.p(this).edit().putInt("gw", (int) Double.parseDouble(t.replace(',', '.'))).apply(); } catch (Exception ignored) { }
             recreate();
         }));
 
         root.addView(Ui.label(this, "Оформление (для всего приложения и виджетов)", 17, Ui.WHITE, true), Ui.lp(this, 22));
         LinearLayout tr = new LinearLayout(this);
-        Button d = Ui.button(this, "🌙 Тёмная", Ui.dark ? Ui.ACCENT : Ui.SOFT, Ui.dark ? Color.BLACK : Ui.WHITE);
-        Button l = Ui.button(this, "☀ Светлая", !Ui.dark ? Ui.ACCENT : Ui.SOFT, !Ui.dark ? Color.BLACK : Ui.WHITE);
+        Button d = Ui.button(this, "Тёмная", Ui.dark ? Ui.ACCENT : Ui.SOFT, Ui.dark ? Color.BLACK : Ui.WHITE);
+        Button l = Ui.button(this, "Светлая", !Ui.dark ? Ui.ACCENT : Ui.SOFT, !Ui.dark ? Color.BLACK : Ui.WHITE);
         tr.addView(d, new LinearLayout.LayoutParams(0, -2, 1));
         tr.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(tr, Ui.lp(this, 10));

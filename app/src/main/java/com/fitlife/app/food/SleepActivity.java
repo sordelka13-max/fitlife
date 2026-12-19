@@ -23,8 +23,8 @@ public class SleepActivity extends Activity {
     private final TextView[] stars = new TextView[5];
 
     private void upd() {
-        bedB.setText("🌙 Лёг: " + bed);
-        wakeB.setText("☀ Встал: " + wake);
+        bedB.setText("Лёг: " + bed);
+        wakeB.setText("Встал: " + wake);
         JSONObject s = new JSONObject();
         Store.put(s, "bed", bed); Store.put(s, "wake", wake);
         durTv.setText("Спал: " + Store.dur(Store.sleepMin(s)));
@@ -50,7 +50,7 @@ public class SleepActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         LinearLayout root = Ui.page(this);
         sv.addView(root);
-        root.addView(Ui.label(this, "😴 Сон и неделя", 26, Ui.WHITE, true));
+        root.addView(Ui.label(this, "Сон и неделя", 26, Ui.WHITE, true));
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
 
         LinearLayout card = Ui.card(this);
@@ -82,6 +82,7 @@ public class SleepActivity extends Activity {
         save.setOnClickListener(v -> {
             Store.saveSleep(this, Store.key(Calendar.getInstance()), bed, wake, q);
             Toast.makeText(this, "Сон сохранён", Toast.LENGTH_SHORT).show();
+            getIntent().putExtra("sleep_saved", true);
             CalWidget.update(this);
             recreate();
         });
@@ -120,5 +121,6 @@ public class SleepActivity extends Activity {
         ch2.set(kc, lb, Store.goals(this)[0], Store.C_C);
         root.addView(c2, Ui.lp(this, 12));
         setContentView(com.fitlife.app.Nav.wrap(this, sv, 3));
+        if (getIntent().getBooleanExtra("sleep_saved", false)) { getIntent().removeExtra("sleep_saved"); com.fitlife.app.pet.Pet.reactSleep(this); }
     }
 }

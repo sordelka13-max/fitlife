@@ -15,7 +15,7 @@ import java.util.Locale;
 
 public final class Store {
     public static final String[] MEALS = {"Завтрак", "Обед", "Ужин", "Перекус"};
-    public static final String[] ICONS = {"🍳", "🍲", "🍝", "🍎"};
+    public static final String[] ICONS = {"", "", "", ""};
     public static final int C_P = 0xFF4DA3FF, C_F = 0xFFFFB84D, C_C = 0xFF32D74B;
     private static List<String[]> builtin;
 

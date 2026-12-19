@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -30,6 +31,7 @@ public class HomeActivity extends Activity {
         Ui.init(this);
         build();
         FitWidget.update(this);
+        com.fitlife.app.pet.Pet.react(this, "open");
         if (getIntent().getBooleanExtra("start", false)) { getIntent().removeExtra("start"); startToday(); }
     }
 
@@ -60,11 +62,14 @@ public class HomeActivity extends Activity {
         return c;
     }
 
-    private TextView tile(String icon, String text) {
-        TextView t = Ui.label(this, icon + "\n" + text, 12, Ui.WHITE, true);
+    private View tile(String icon, String text) {
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
         t.setGravity(Gravity.CENTER);
         t.setBackground(Ui.shape(this, Ui.CARD, 18, Ui.STROKE));
-        t.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+        t.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 10));
+        t.addView(Icons.view(this, icon, 30));
+        t.addView(Ui.label(this, text, 12, Ui.WHITE, true), Ui.lp(this, 4));
         Ui.press(t);
         return t;
     }
@@ -87,7 +92,14 @@ public class HomeActivity extends Activity {
         hl.addView(Ui.label(this, h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер", 28, Ui.WHITE, true));
         hl.addView(Ui.label(this, new SimpleDateFormat("EEEE, d MMMM", new Locale("ru")).format(new Date()), 13, Ui.DIM, false));
         hd.addView(hl, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView st = Ui.chip(this, "🔥 " + Store.streak(this), true);
+        int sk = Store.streak(this);
+        Store.p(this).edit().putInt("streak_cache", sk).apply();
+        LinearLayout st = new LinearLayout(this);
+        st.setGravity(Gravity.CENTER_VERTICAL);
+        st.setBackground(Ui.shape(this, Ui.CARD, 20, Ui.STROKE));
+        st.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6));
+        st.addView(Icons.view(this, "flame", 22));
+        st.addView(Ui.label(this, " " + sk, 15, Ui.WHITE, true));
         hd.addView(st);
         root.addView(hd);
 
@@ -104,14 +116,15 @@ public class HomeActivity extends Activity {
         LinearLayout wc = Ui.card(this);
         wc.setOrientation(LinearLayout.HORIZONTAL);
         wc.setGravity(Gravity.CENTER_VERTICAL);
-        wc.addView(Ui.label(this, "💧 " + w + " / " + wg + " мл", 15, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
+        wc.addView(Icons.view(this, "drop", 26));
+        wc.addView(Ui.label(this, "  " + w + " / " + wg + " мл", 15, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
         final int[] add = {-250, 250, 500};
         for (final int a : add) {
             TextView c = Ui.chip(this, (a > 0 ? "+" : "−") + Math.abs(a), a > 0);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
             p.leftMargin = Ui.dp(this, 6);
             wc.addView(c, p);
-            c.setOnClickListener(v -> { Store.addWater(this, a); Ui.pop(c); build(); FitWidget.update(this); });
+            c.setOnClickListener(v -> { Store.addWater(this, a); if (a > 0) com.fitlife.app.pet.Pet.react(this, "water"); Ui.pop(c); build(); FitWidget.update(this); });
         }
         root.addView(wc, Ui.lp(this, 12));
         Ui.fadeIn(wc, idx++);
@@ -131,10 +144,10 @@ public class HomeActivity extends Activity {
             for (int i = 0; i < pw.ex.size(); i++) sb.append(i + 1).append(". ").append(pw.ex.get(i)).append(i < pw.ex.size() - 1 ? "\n" : "");
             pc.addView(Ui.label(this, sb.toString(), 13, Ui.DIM, false), Ui.lp(this, 6));
         } else {
-            pc.addView(Ui.label(this, "🌿 Сегодня день отдыха", 18, Ui.WHITE, true));
+            pc.addView(Ui.label(this, "Сегодня день отдыха", 18, Ui.WHITE, true));
             pc.addView(Ui.label(this, "Можно просто размяться или записать свободную тренировку.", 13, Ui.DIM, false), Ui.lp(this, 4));
         }
-        Button go = Ui.button(this, act != null ? "Продолжить" : pw != null ? "▶ Начать тренировку" : "⚡ Свободная тренировка", Ui.ACCENT, Color.BLACK);
+        Button go = Ui.button(this, act != null ? "Продолжить" : pw != null ? "▶ Начать тренировку" : "Свободная тренировка", Ui.ACCENT, Color.BLACK);
         pc.addView(go, Ui.lp(this, 12));
         go.setOnClickListener(v -> startToday());
         root.addView(pc, Ui.lp(this, 12));
@@ -142,8 +155,8 @@ public class HomeActivity extends Activity {
 
         // быстрые действия
         LinearLayout q = new LinearLayout(this);
-        TextView[] tiles = {tile("🍽", "Еда"), tile("😴", "Сон"), tile("⚖", "Вес"), tile("📈", "Прогресс")};
-        for (TextView tv : tiles) {
+        View[] tiles = {tile("plate", "Еда"), tile("moon", "Сон"), tile("scale", "Вес"), tile("chart", "Прогресс")};
+        for (View tv : tiles) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
             p.rightMargin = Ui.dp(this, 6);
             q.addView(tv, p);
@@ -159,11 +172,27 @@ public class HomeActivity extends Activity {
         LinearLayout sc = Ui.card(this);
         sc.setOrientation(LinearLayout.HORIZONTAL);
         sc.setGravity(Gravity.CENTER_VERTICAL);
-        sc.addView(Ui.label(this, "😴  " + (sl == null ? "Сон не записан — нажмите" : "Сон: " + com.fitlife.app.food.Store.dur(com.fitlife.app.food.Store.sleepMin(sl))), 15, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
+        sc.addView(Icons.view(this, "moon", 28));
+        sc.addView(Ui.label(this, "   " + (sl == null ? "Сон не записан — нажмите" : "Сон: " + com.fitlife.app.food.Store.dur(com.fitlife.app.food.Store.sleepMin(sl))), 15, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
         sc.addView(Ui.label(this, "›", 22, Ui.ACCENT, true));
         root.addView(sc, Ui.lp(this, 12));
         Ui.fadeIn(sc, idx++);
         sc.setOnClickListener(v -> open(com.fitlife.app.food.SleepActivity.class));
+        LinearLayout pcard = Ui.card(this);
+        pcard.setOrientation(LinearLayout.HORIZONTAL);
+        pcard.setGravity(Gravity.CENTER_VERTICAL);
+        pcard.addView(Icons.view(this, "paw", 30));
+        LinearLayout ptx = new LinearLayout(this);
+        ptx.setOrientation(LinearLayout.VERTICAL);
+        ptx.setPadding(Ui.dp(this, 12), 0, 0, 0);
+        ptx.addView(Ui.label(this, "Питомец и образы", 15, Ui.WHITE, true));
+        ptx.addView(Ui.label(this, "новый рекорд в упражнении = +10 монет", 12, Ui.DIM, false));
+        pcard.addView(ptx, new LinearLayout.LayoutParams(0, -2, 1));
+        pcard.addView(Icons.view(this, "coin", 22));
+        pcard.addView(Ui.label(this, " " + com.fitlife.app.pet.Pet.coins(this), 16, Ui.WHITE, true));
+        root.addView(pcard, Ui.lp(this, 12));
+        Ui.fadeIn(pcard, idx++);
+        pcard.setOnClickListener(v -> open(PetActivity.class));
         setContentView(Nav.wrap(this, sv, 0));
     }
 }

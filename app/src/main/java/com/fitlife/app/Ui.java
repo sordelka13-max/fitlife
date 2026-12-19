@@ -17,12 +17,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.util.function.Consumer;
 
-final class Ui {
-    static final int[] ACCENTS = {0xFF5CE1FF, 0xFF4DA3FF, 0xFFFFD66B, 0xFFFF5CAA, 0xFF32D74B, 0xFFB07CFF, 0xFFFF9F0A, 0xFFFF453A};
-    static int WHITE = 0xFFFFFFFF, DIM = 0xFF9AA0B5, CARD = 0xFF1C2133, SOFT = 0xFF2A3045, ACCENT = ACCENTS[0], BG1, BG2, STROKE = 0x22FFFFFF;
-    static boolean dark = true;
+public final class Ui {
+    public static final int[] ACCENTS = {0xFF5CE1FF, 0xFF4DA3FF, 0xFFFFD66B, 0xFFFF5CAA, 0xFF32D74B, 0xFFB07CFF, 0xFFFF9F0A, 0xFFFF453A};
+    public static int WHITE = 0xFFFFFFFF, DIM = 0xFF9AA0B5, CARD = 0xFF1C2133, SOFT = 0xFF2A3045, ACCENT = ACCENTS[0], BG1, BG2, STROKE = 0x22FFFFFF;
+    public static boolean dark = true;
 
-    static void load(Context c) {
+    public static void load(Context c) {
         android.content.SharedPreferences p = Store.p(c);
         dark = p.getBoolean("dark", true);
         int a = p.getInt("accent", 0);
@@ -31,62 +31,63 @@ final class Ui {
         else { WHITE = 0xFF14161F; DIM = 0xFF6B7288; CARD = 0xFFFFFFFF; SOFT = 0xFFE3E7F1; BG1 = 0xFFF4F6FB; BG2 = 0xFFD9E0F0; STROKE = 0x1A000000; }
     }
 
-    static void init(Activity a) {
+    public static void init(Activity a) {
         load(a);
+        com.fitlife.app.pet.PetHost.attach(a);
         a.getWindow().setBackgroundDrawable(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{BG1, BG2}));
         a.getWindow().setStatusBarColor(BG1);
         a.getWindow().setNavigationBarColor(BG2);
     }
 
-    static int dp(Context c, int v) { return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f); }
+    public static int dp(Context c, int v) { return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f); }
 
-    static GradientDrawable shape(Context c, int color, int r) {
+    public static GradientDrawable shape(Context c, int color, int r) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(color); g.setCornerRadius(dp(c, r));
         return g;
     }
 
-    static GradientDrawable shape(Context c, int color, int r, int stroke) {
+    public static GradientDrawable shape(Context c, int color, int r, int stroke) {
         GradientDrawable g = shape(c, color, r);
         g.setStroke(dp(c, 1), stroke);
         return g;
     }
 
-    static void press(View v) {
+    public static void press(View v) {
         v.setOnTouchListener((x, e) -> {
-            if (e.getAction() == MotionEvent.ACTION_DOWN) x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(110).start();
-            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(190).start();
+            if (e.getAction() == MotionEvent.ACTION_DOWN) x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80).start();
+            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
             return false;
         });
     }
 
-    static void pop(View v) {
-        v.animate().scaleX(1.35f).scaleY(1.35f).setDuration(110).withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
+    public static void pop(View v) {
+        v.animate().scaleX(1.35f).scaleY(1.35f).setDuration(120).withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(300).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start()).start();
     }
 
-    static void fadeIn(View v, int i) {
+    public static void fadeIn(View v, int i) {
         v.setAlpha(0f);
         v.setTranslationY(dp(v.getContext(), 20));
-        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(i, 10) * 40L).setDuration(420).start();
+        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(i, 10) * 55L).setDuration(460).setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start();
     }
 
-    static TextView label(Context c, String t, int size, int color, boolean bold) {
+    public static TextView label(Context c, String t, int size, int color, boolean bold) {
         TextView v = new TextView(c);
         v.setText(t); v.setTextSize(size); v.setTextColor(color);
         if (bold) v.setTypeface(Typeface.DEFAULT_BOLD);
         return v;
     }
 
-    static Button button(Context c, String t, int bg, int fg) {
+    public static Button button(Context c, String t, int bg, int fg) {
         Button b = new Button(c);
         b.setText(t); b.setAllCaps(false); b.setTextColor(fg); b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(shape(c, bg, 16));
+        b.setBackground(bg == ACCENT ? gradBtn(c, bg, 16) : shape(c, bg, 16));
         b.setStateListAnimator(null);
         press(b);
         return b;
     }
 
-    static Button small(Context c, String t, int bg, int fg) {
+    public static Button small(Context c, String t, int bg, int fg) {
         Button b = button(c, t, bg, fg);
         b.setMinWidth(0); b.setMinimumWidth(0); b.setMinHeight(0); b.setMinimumHeight(0);
         b.setTextSize(12);
@@ -94,7 +95,7 @@ final class Ui {
         return b;
     }
 
-    static TextView chip(Context c, String t, boolean on) {
+    public static TextView chip(Context c, String t, boolean on) {
         TextView v = label(c, t, 13, on ? 0xFF000000 : WHITE, true);
         v.setBackground(shape(c, on ? ACCENT : SOFT, 20));
         v.setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8));
@@ -102,7 +103,7 @@ final class Ui {
         return v;
     }
 
-    static EditText edit(Context c, String v, boolean decimal) {
+    public static EditText edit(Context c, String v, boolean decimal) {
         EditText e = new EditText(c);
         e.setText(v); e.setTextColor(WHITE); e.setHintTextColor(DIM); e.setTextSize(15); e.setSingleLine(true);
         e.setBackground(shape(c, SOFT, 14));
@@ -111,53 +112,54 @@ final class Ui {
         return e;
     }
 
-    static LinearLayout card(Context c) {
+    public static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(shape(c, CARD, 22, STROKE));
+        l.setBackground(cardBg(c));
         l.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
         l.setElevation(dp(c, 2));
         return l;
     }
 
-    static LinearLayout.LayoutParams lp(Context c, int top) {
+    public static LinearLayout.LayoutParams lp(Context c, int top) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = dp(c, top);
         return p;
     }
 
-    static LinearLayout page(Context c) {
+    public static LinearLayout page(Context c) {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.VERTICAL);
         r.setPadding(dp(c, 16), dp(c, 40), dp(c, 16), dp(c, 28));
         return r;
     }
 
-    static View accentBar(Context c) {
+    public static View accentBar(Context c) {
         View v = new View(c);
         v.setBackground(shape(c, ACCENT, 3));
         return v;
     }
 
-    static Dialog dialog(Context c, View content) {
+    public static Dialog dialog(Context c, View content) {
         Dialog d = new Dialog(c);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         d.setContentView(content);
         d.getWindow().setBackgroundDrawable(shape(c, CARD, 26, STROKE));
+        d.getWindow().setWindowAnimations(R.style.DialogAnim);
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d.show();
         d.getWindow().setLayout((int) (c.getResources().getDisplayMetrics().widthPixels * 0.92f), WindowManager.LayoutParams.WRAP_CONTENT);
         return d;
     }
 
-    static LinearLayout sheet(Context c) {
+    public static LinearLayout sheet(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
         l.setPadding(dp(c, 20), dp(c, 20), dp(c, 20), dp(c, 16));
         return l;
     }
 
-    static void confirm(Context c, String msg, String yes, Runnable ok) {
+    public static void confirm(Context c, String msg, String yes, Runnable ok) {
         LinearLayout l = sheet(c);
         l.addView(label(c, msg, 16, WHITE, true));
         LinearLayout row = new LinearLayout(c);
@@ -170,7 +172,7 @@ final class Ui {
         go.setOnClickListener(v -> { d.dismiss(); ok.run(); });
     }
 
-    static void input(Context c, String title, String initial, Consumer<String> cb) {
+    public static void input(Context c, String title, String initial, Consumer<String> cb) {
         LinearLayout l = sheet(c);
         l.addView(label(c, title, 16, WHITE, true));
         final EditText e = edit(c, initial, true);
@@ -181,5 +183,22 @@ final class Ui {
         final Dialog d = dialog(c, l);
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         ok.setOnClickListener(v -> { d.dismiss(); cb.accept(e.getText().toString()); });
+    }
+
+    public static int up(int c, int d) {
+        return 0xFF000000 | (Math.min(255, ((c >> 16) & 255) + d) << 16) | (Math.min(255, ((c >> 8) & 255) + d) << 8) | Math.min(255, (c & 255) + d);
+    }
+
+    public static GradientDrawable cardBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{dark ? up(CARD, 14) : CARD, dark ? CARD : up(CARD, -6)});
+        g.setCornerRadius(dp(c, 22));
+        g.setStroke(dp(c, 1), STROKE);
+        return g;
+    }
+
+    public static GradientDrawable gradBtn(Context c, int col, int r) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{up(col, 40), col});
+        g.setCornerRadius(dp(c, r));
+        return g;
     }
 }

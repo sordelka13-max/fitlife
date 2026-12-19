@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
         root.setPadding(Ui.dp(this, 16), Ui.dp(this, 36), Ui.dp(this, 16), Ui.dp(this, 28));
         sv.addView(root);
 
-        root.addView(Ui.label(this, "📅 План недели", 26, Ui.WHITE, true));
+        root.addView(Ui.label(this, "План недели", 26, Ui.WHITE, true));
         root.addView(Ui.label(this, "Создавайте расписания, добавляйте виджеты и настраивайте каждый из них отдельно.",
                 13, Ui.DIM, false), Ui.lp(this, 6));
 

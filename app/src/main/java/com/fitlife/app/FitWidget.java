@@ -79,7 +79,8 @@ public class FitWidget extends AppWidgetProvider {
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setColor(Ui.WHITE);
         p.setTextSize(52);
-        cv.drawText("🔥 " + Store.streak(c), 700, 76, p);
+        Icons.draw(cv, "flame", 600, 22, 68);
+        cv.drawText(String.valueOf(Store.streak(c)), 750, 78, p);
         p.setTypeface(Typeface.DEFAULT);
         p.setColor(Ui.DIM);
         p.setTextSize(24);
@@ -88,7 +89,8 @@ public class FitWidget extends AppWidgetProvider {
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setColor(Ui.WHITE);
         p.setTextSize(34);
-        cv.drawText("😴 " + (sm > 0 ? com.fitlife.app.food.Store.dur(sm) : "—"), 700, 168, p);
+        Icons.draw(cv, "moon", 596, 130, 48);
+        cv.drawText(sm > 0 ? com.fitlife.app.food.Store.dur(sm) : "—", 760, 168, p);
         return b;
     }
 
@@ -100,7 +102,7 @@ public class FitWidget extends AppWidgetProvider {
             rv.setImageViewBitmap(R.id.f_top, top(c));
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
             rv.setOnClickPendingIntent(R.id.f_root, PendingIntent.getActivity(c, 1, new Intent(c, HomeActivity.class), fl));
-            String[] names = {"▶ Трен.", "＋ Еда", "💧 +250", "😴 Сон"};
+            String[] names = {"▶ Трен.", "＋ Еда", "+250", "Сон"};
             for (int i = 0; i < 4; i++) rv.setImageViewBitmap(BTN[i], button(names[i], i == 0));
             rv.setOnClickPendingIntent(BTN[0], PendingIntent.getActivity(c, 2, new Intent(c, HomeActivity.class).putExtra("start", true).setData(Uri.parse("fitlife://start")), fl));
             rv.setOnClickPendingIntent(BTN[1], PendingIntent.getActivity(c, 3, new Intent(c, com.fitlife.app.food.AddFoodActivity.class)

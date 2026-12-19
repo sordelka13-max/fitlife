@@ -60,7 +60,7 @@ public class ProgressActivity extends Activity {
         root.addView(hs, Ui.lp(this, 16));
 
         LinearLayout mr = new LinearLayout(this);
-        String[] mn = {"Вес", "1ПМ", "Объём"};
+        String[] mn = {"Все веса", "1ПМ", "Объём"};
         for (int i = 0; i < 3; i++) {
             final int k = i;
             TextView c = Ui.chip(this, mn[i], metric == i);
@@ -70,6 +70,7 @@ public class ProgressActivity extends Activity {
         root.addView(mr, Ui.lp(this, 10));
 
         List<Double> ys = new ArrayList<>();
+        List<double[]> sl = new ArrayList<>();
         List<String> xs = new ArrayList<>();
         SimpleDateFormat f = new SimpleDateFormat("d MMM", new Locale("ru"));
         List<JSONObject> fin = Store.finished(db);
@@ -85,39 +86,40 @@ public class ProgressActivity extends Activity {
                 double mw = 0, m1 = 0, vol = 0;
                 StringBuilder sb = new StringBuilder();
                 JSONArray ss = Store.arr(e, "s");
-                String date = f.format(new Date(s.optLong("id")));
                 for (int j = 0; j < ss.length(); j++) {
                     JSONObject t = ss.optJSONObject(j);
-                    if (!t.optBoolean("d")) continue;
-                    double weight=t.optDouble("w"); int reps=t.optInt("r");
-                    mw = Math.max(mw, weight);
-                    m1 = Math.max(m1, Store.est(weight, reps));
-                    vol += weight * reps;
-                    sb.append(Store.fmt(weight)).append("×").append(reps).append(j < ss.length() - 1 ? ", " : "");
-                    if (metric == 0) { ys.add(weight); xs.add(date + " · " + (j+1)); }
+                    mw = Math.max(mw, t.optDouble("w"));
+                    m1 = Math.max(m1, Store.est(t.optDouble("w"), t.optInt("r")));
+                    vol += t.optDouble("w") * t.optInt("r");
+                    sb.append(Store.fmt(t.optDouble("w"))).append("×").append(t.optInt("r")).append(j < ss.length() - 1 ? ", " : "");
                 }
-                if (metric != 0) { ys.add(metric == 1 ? m1 : vol); xs.add(date); }
+                double[] wsArr = new double[ss.length()];
+                for (int j = 0; j < ss.length(); j++) wsArr[j] = ss.optJSONObject(j).optDouble("w");
+                sl.add(wsArr);
+                ys.add(metric == 0 ? mw : metric == 1 ? m1 : vol);
+                xs.add(f.format(new Date(s.optLong("id"))));
                 maxW = Math.max(maxW, mw); max1 = Math.max(max1, m1);
                 cnt++;
-                rows.add(0, date + " — " + sb);
+                rows.add(0, xs.get(xs.size() - 1) + " — " + sb);
             }
         }
         double[] y = new double[ys.size()];
         for (int i = 0; i < y.length; i++) y[i] = Math.round(ys.get(i) * 10) / 10.0;
         ChartView chart = new ChartView(this);
-        chart.set(y, xs.toArray(new String[0]), metric == 1 ? "кг" : metric == 2 ? "кг" : "кг");
+        if (metric == 0) chart.setSets(sl.toArray(new double[0][]), xs.toArray(new String[0]), "кг");
+        else chart.set(y, xs.toArray(new String[0]), "кг");
         LinearLayout card = Ui.card(this);
         card.addView(chart, new LinearLayout.LayoutParams(-1, Ui.dp(this, 220)));
         root.addView(card, Ui.lp(this, 14));
 
         LinearLayout rec = Ui.card(this);
-        rec.addView(Ui.label(this, "🏆 Рекорды", 16, Ui.WHITE, true));
+        rec.addView(Ui.label(this, "Рекорды", 16, Ui.WHITE, true));
         rec.addView(Ui.label(this, "Максимальный вес: " + Store.fmt(maxW) + " кг", 14, Ui.ACCENT, false), Ui.lp(this, 6));
         rec.addView(Ui.label(this, "Лучший 1ПМ (оценка): " + Store.fmt(Math.round(max1 * 10) / 10.0) + " кг", 14, Ui.ACCENT, false), Ui.lp(this, 2));
         rec.addView(Ui.label(this, "Тренировок с упражнением: " + cnt, 14, Ui.DIM, false), Ui.lp(this, 2));
         root.addView(rec, Ui.lp(this, 12));
 
-        root.addView(Ui.label(this, metric == 0 ? "Все веса подходов на графике" : "История тренировок", 16, Ui.WHITE, true), Ui.lp(this, 18));
+        root.addView(Ui.label(this, "Все подходы", 16, Ui.WHITE, true), Ui.lp(this, 18));
         for (int i = 0; i < Math.min(15, rows.size()); i++) {
             TextView t = Ui.label(this, rows.get(i), 13, Ui.DIM, false);
             root.addView(t, Ui.lp(this, 6));

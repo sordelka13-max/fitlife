@@ -35,6 +35,7 @@ final class Ui {
 
     static void init(Activity a) {
         load(a);
+        com.fitlife.app.pet.PetHost.attach(a);
         a.getWindow().setBackgroundDrawable(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{BG1, BG2}));
         a.getWindow().setStatusBarColor(BG1);
         a.getWindow().setNavigationBarColor(BG2);
@@ -57,19 +58,19 @@ final class Ui {
     static void press(View v) {
         v.setOnTouchListener((x, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80).start();
-            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(130).start();
+            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
             return false;
         });
     }
 
     static void pop(View v) {
-        v.animate().scaleX(1.35f).scaleY(1.35f).setDuration(110).withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
+        v.animate().scaleX(1.35f).scaleY(1.35f).setDuration(120).withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(300).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start()).start();
     }
 
     static void fadeIn(View v, int i) {
         v.setAlpha(0f);
         v.setTranslationY(dp(v.getContext(), 20));
-        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(i, 10) * 40L).setDuration(260).start();
+        v.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(i, 10) * 55L).setDuration(460).setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start();
     }
 
     static TextView label(Context c, String t, int size, int color, boolean bold) {
@@ -82,7 +83,7 @@ final class Ui {
     static Button button(Context c, String t, int bg, int fg) {
         Button b = new Button(c);
         b.setText(t); b.setAllCaps(false); b.setTextColor(fg); b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setBackground(shape(c, bg, 16));
+        b.setBackground(bg == ACCENT ? gradBtn(c, bg, 16) : shape(c, bg, 16));
         b.setStateListAnimator(null);
         press(b);
         return b;
@@ -116,7 +117,7 @@ final class Ui {
     static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setBackground(shape(c, CARD, 22, STROKE));
+        l.setBackground(cardBg(c));
         l.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
         l.setElevation(dp(c, 2));
         return l;
@@ -146,6 +147,7 @@ final class Ui {
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         d.setContentView(content);
         d.getWindow().setBackgroundDrawable(shape(c, CARD, 26, STROKE));
+        d.getWindow().setWindowAnimations(R.style.DialogAnim);
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d.show();
         d.getWindow().setLayout((int) (c.getResources().getDisplayMetrics().widthPixels * 0.92f), WindowManager.LayoutParams.WRAP_CONTENT);
@@ -193,5 +195,22 @@ final class Ui {
         f.setBackground(shape(c, frac > 1.0 ? 0xFFFF6B6B : color, 4));
         t.addView(f, new LinearLayout.LayoutParams(0, dp(c, 8), (float) Math.max(0, Math.min(100, frac * 100))));
         return t;
+    }
+
+    static int up(int c, int d) {
+        return 0xFF000000 | (Math.min(255, ((c >> 16) & 255) + d) << 16) | (Math.min(255, ((c >> 8) & 255) + d) << 8) | Math.min(255, (c & 255) + d);
+    }
+
+    static GradientDrawable cardBg(Context c) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{dark ? up(CARD, 14) : CARD, dark ? CARD : up(CARD, -6)});
+        g.setCornerRadius(dp(c, 22));
+        g.setStroke(dp(c, 1), STROKE);
+        return g;
+    }
+
+    static GradientDrawable gradBtn(Context c, int col, int r) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{up(col, 40), col});
+        g.setCornerRadius(dp(c, r));
+        return g;
     }
 }

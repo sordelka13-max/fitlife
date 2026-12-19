@@ -34,7 +34,7 @@ public class ChartView extends View {
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
-        float pl = Ui.dp(getContext(), 12), pr = Ui.dp(getContext(), 20), pt = Ui.dp(getContext(), 28), pb = Ui.dp(getContext(), 28);
+        float pl = Ui.dp(getContext(), 18), pr = Ui.dp(getContext(), 22), pt = Ui.dp(getContext(), 42), pb = Ui.dp(getContext(), 30);
         p.setTextAlign(Paint.Align.CENTER);
         if (ys.length == 0) {
             p.setColor(Ui.DIM); p.setTextSize(Ui.dp(getContext(), 14));
@@ -86,10 +86,26 @@ public class ChartView extends View {
             c.drawCircle(px[i], py[i], Ui.dp(getContext(), last ? 4 : 3), p);
         }
         c.restore();
-        p.setTypeface(Typeface.DEFAULT_BOLD);
-        p.setTextSize(Ui.dp(getContext(), 13));
-        p.setColor(Ui.WHITE);
-        if (reveal > 0.95f) c.drawText(Store.fmt(ys[n - 1]) + " " + unit, Math.min(w - pr - Ui.dp(getContext(), 30), Math.max(pl + Ui.dp(getContext(), 30), px[n - 1])), py[n - 1] - Ui.dp(getContext(), 12), p);
+        // Подпись значения у КАЖДОЙ точки, а не только у последней.
+        if (reveal > 0.95f) {
+            p.setTypeface(Typeface.DEFAULT_BOLD);
+            p.setTextSize(Ui.dp(getContext(), n > 10 ? 9 : 11));
+            p.setTextAlign(Paint.Align.CENTER);
+            for (int i = 0; i < n; i++) {
+                String label = Store.fmt(ys[i]) + " " + unit;
+                float ly = py[i] + (i % 2 == 0 ? -Ui.dp(getContext(), 13) : Ui.dp(getContext(), 24));
+                ly = Math.max(Ui.dp(getContext(), 14), Math.min(h - pb - Ui.dp(getContext(), 4), ly));
+                float tw = p.measureText(label);
+                float tx = Math.max(tw / 2 + Ui.dp(getContext(), 2),
+                        Math.min(w - tw / 2 - Ui.dp(getContext(), 2), px[i]));
+                p.setColor(0xDD1B2030);
+                c.drawRoundRect(tx - tw / 2 - Ui.dp(getContext(), 4), ly - Ui.dp(getContext(), 11),
+                        tx + tw / 2 + Ui.dp(getContext(), 4), ly + Ui.dp(getContext(), 3),
+                        Ui.dp(getContext(), 5), Ui.dp(getContext(), 5), p);
+                p.setColor(Ui.WHITE);
+                c.drawText(label, tx, ly, p);
+            }
+        }
         p.setTypeface(Typeface.DEFAULT);
         p.setTextSize(Ui.dp(getContext(), 11));
         p.setColor(Ui.DIM);

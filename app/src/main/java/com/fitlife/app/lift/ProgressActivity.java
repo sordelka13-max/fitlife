@@ -107,7 +107,7 @@ public class ProgressActivity extends Activity {
         ChartView chart = new ChartView(this);
         chart.set(y, xs.toArray(new String[0]), metric == 1 ? "кг" : metric == 2 ? "кг" : "кг");
         LinearLayout card = Ui.card(this);
-        card.addView(chart, new LinearLayout.LayoutParams(-1, Ui.dp(this, 250)));
+        card.addView(chart, new LinearLayout.LayoutParams(-1, Ui.dp(this, 220)));
         root.addView(card, Ui.lp(this, 14));
 
         LinearLayout rec = Ui.card(this);

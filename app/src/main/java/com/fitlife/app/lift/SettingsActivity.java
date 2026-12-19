@@ -1,7 +1,6 @@
 package com.fitlife.app.lift;
 
 import com.fitlife.app.R;
-import com.fitlife.app.PetStore;
 
 import android.app.Activity;
 import android.graphics.Color;
@@ -11,7 +10,6 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
     private static final float[] STEPS = {1f, 2f, 2.5f, 5f};
@@ -44,10 +42,6 @@ public class SettingsActivity extends Activity {
         sv.addView(root);
         root.addView(Ui.label(this, "⚙ Настройки", 26, Ui.WHITE, true));
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
-        LinearLayout petHint = new LinearLayout(this); petHint.setGravity(Gravity.CENTER_VERTICAL); petHint.setPadding(Ui.dp(this,10),Ui.dp(this,5),Ui.dp(this,10),Ui.dp(this,5)); petHint.setBackground(Ui.shape(this,Ui.CARD,16,Ui.STROKE));
-        com.fitlife.app.PetView petMini = new com.fitlife.app.PetView(this); petMini.setOutfit(com.fitlife.app.PetStore.outfit(this)); petHint.addView(petMini,new LinearLayout.LayoutParams(Ui.dp(this,38),Ui.dp(this,38)));
-        TextView petWords = Ui.label(this, "Серийчик: " + com.fitlife.app.PetStore.mood(this), 11, Ui.WHITE, true); petWords.setPadding(Ui.dp(this,8),0,0,0); petHint.addView(petWords,new LinearLayout.LayoutParams(0,-2,1));
-        root.addView(petHint,Ui.lp(this,10));
 
         root.addView(Ui.label(this, "Тема", 14, Ui.WHITE, true), Ui.lp(this, 18));
         LinearLayout tr = new LinearLayout(this);
@@ -99,22 +93,6 @@ public class SettingsActivity extends Activity {
         Button clear = Ui.button(this, "Удалить все данные", 0xFF4A2B2B, 0xFFFFFFFF);
         root.addView(clear, Ui.lp(this, 28));
         clear.setOnClickListener(v -> Ui.confirm(this, "Удалить все тренировки и упражнения?", "Удалить", () -> { Store.p(this).edit().remove("lift_db").apply(); finish(); }));
-
-        root.addView(Ui.label(this, "Дополнительно", 14, Ui.WHITE, true), Ui.lp(this, 26));
-        Button dev = Ui.button(this, "Для разработчика", 0xFF252B3B, 0xFFB8C5DC);
-        root.addView(dev, Ui.lp(this, 8));
-        dev.setOnClickListener(v -> {
-            android.content.SharedPreferences egg = getSharedPreferences("fitlife_pet", MODE_PRIVATE);
-            int taps = egg.getInt("dev_taps", 0) + 1;
-            if (taps >= 3) {
-                boolean won = PetStore.developerReward(this);
-                egg.edit().putInt("dev_taps", 0).apply();
-                Toast.makeText(this, "Секрет найден! +100 монет Серийчику ✦", Toast.LENGTH_LONG).show();
-            } else {
-                egg.edit().putInt("dev_taps", taps).apply();
-                Toast.makeText(this, "Ещё " + (3 - taps) + " нажатия...", Toast.LENGTH_SHORT).show();
-            }
-        });
         setContentView(sv);
     }
 }

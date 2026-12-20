@@ -18,7 +18,7 @@ public class BodyActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         LinearLayout root = Ui.page(this);
         sv.addView(root);
-        root.addView(Ui.label(this, "Вес тела", 26, Ui.WHITE, true));
+        root.addView(Ui.label(this, "⚖ Вес тела", 26, Ui.WHITE, true));
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
         JSONArray a = Store.weights(this);
         Button add = Ui.button(this, "+ Записать вес сегодня", Ui.ACCENT, Color.BLACK);

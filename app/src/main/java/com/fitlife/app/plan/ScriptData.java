@@ -48,7 +48,7 @@ final class ScriptData {
         if (next == null) {
             v.put("title", "Нет тренировок");
             v.put("subtitle", "");
-            v.put("emoji", "");
+            v.put("emoji", "💪");
             v.put("dayname", "");
             v.put("dayshort", "");
             v.put("daysnum", 0.0);

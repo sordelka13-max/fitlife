@@ -64,6 +64,11 @@ public class WorkoutActivity extends Activity {
         info.addView(stats);
         stats.setPadding(Ui.dp(this, 12), 0, 0, 0);
         head.addView(info, Ui.lp(this, 4));
+        LinearLayout buddy = new LinearLayout(this); buddy.setGravity(Gravity.CENTER_VERTICAL);
+        com.fitlife.app.PetView miniPet = new com.fitlife.app.PetView(this); miniPet.setOutfit(com.fitlife.app.PetStore.outfit(this));
+        buddy.addView(miniPet, new LinearLayout.LayoutParams(Ui.dp(this,42),Ui.dp(this,42)));
+        buddy.addView(Ui.label(this, com.fitlife.app.PetStore.mood(this), 12, Ui.ACCENT, true), new LinearLayout.LayoutParams(0,-2,1));
+        head.addView(buddy, Ui.lp(this, 4));
         root.addView(head);
 
         scroll = new ScrollView(this);
@@ -113,11 +118,11 @@ public class WorkoutActivity extends Activity {
     private void tick() {
         long now = System.currentTimeMillis();
         long s = (now - ses.optLong("id")) / 1000;
-        clock.setText(String.format(Locale.US, "%02d:%02d", s / 60, s % 60));
+        clock.setText(String.format(Locale.US, "⏱ %02d:%02d", s / 60, s % 60));
         if (restEnd > 0) {
             long left = restEnd - now;
             if (left <= 0) {
-                restTv.setText("Отдых закончен — вперёд! ");
+                restTv.setText("Отдых закончен — вперёд! 💪");
                 ((LinearLayout.LayoutParams) restFill.getLayoutParams()).weight = 100;
                 restFill.requestLayout();
                 restEnd = 0;
@@ -257,7 +262,7 @@ public class WorkoutActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
-        final TextView num = Ui.label(this, st.optBoolean("pr") ? "" : String.valueOf(j + 1), 14, Ui.DIM, true);
+        final TextView num = Ui.label(this, st.optBoolean("pr") ? "🏆" : String.valueOf(j + 1), 14, Ui.DIM, true);
         num.setGravity(Gravity.CENTER);
         row.addView(num, new LinearLayout.LayoutParams(Ui.dp(this, 26), -2));
         double ws = Store.p(this).getFloat("wstep", 2.5f);
@@ -273,11 +278,11 @@ public class WorkoutActivity extends Activity {
         chk.setOnClickListener(v -> {
             boolean now = !st.optBoolean("d");
             Store.put(st, "d", now);
-            if (now) { checkPr(ex, st); com.fitlife.app.pet.Pet.react(this, "set_done"); startRest(); Ui.pop(chk); }
+            if (now) { checkPr(ex, st); startRest(); Ui.pop(chk); }
             else Store.put(st, "pr", false);
             Store.save(this, db);
             styleCheck(chk, now);
-            num.setText(st.optBoolean("pr") ? "" : String.valueOf(j + 1));
+            num.setText(st.optBoolean("pr") ? "🏆" : String.valueOf(j + 1));
             updStats();
         });
         row.setOnLongClickListener(v -> {
@@ -299,11 +304,10 @@ public class WorkoutActivity extends Activity {
             JSONObject t = ss.optJSONObject(i);
             if (t != st && t.optBoolean("d")) sess = Math.max(sess, Store.est(t.optDouble("w"), t.optInt("r")));
         }
-        if (hist > 0 && w > 0 && r > 0 && cur > Math.max(hist, sess) + 1e-9) {
+        if (w > 0 && r > 0 && cur > Math.max(hist, sess) + 1e-9) {
             Store.put(st, "pr", true);
-            Toast.makeText(this, "Новый рекорд: " + ex.optString("n") + " " + Store.fmt(w) + "×" + (int) r, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "🏆 Новый рекорд: " + ex.optString("n") + " " + Store.fmt(w) + "×" + (int) r, Toast.LENGTH_LONG).show();
             buzz(120);
-            com.fitlife.app.pet.Pet.react(this, "pr");
         }
     }
 
@@ -392,15 +396,17 @@ public class WorkoutActivity extends Activity {
         }
         Store.put(ses, "ex", out);
         Store.put(ses, "end", System.currentTimeMillis());
+        com.fitlife.app.PetStore.reward(this, prs);
+        if (prs > 0) com.fitlife.app.PetStore.say(this, "Красота! Ты побил " + prs + " рекорд(а). +" + (prs * 25) + " монет!");
+        else com.fitlife.app.PetStore.say(this, "Тренировка завершена. Маленький шаг — тоже прогресс!");
         Store.save(this, db);
-        com.fitlife.app.pet.Pet.react(this, "workout_done");
         long min = Math.max(1, (ses.optLong("end") - ses.optLong("id")) / 60000);
         LinearLayout l = Ui.sheet(this);
-        l.addView(Ui.label(this, "Тренировка завершена ", 20, Ui.WHITE, true));
+        l.addView(Ui.label(this, "Тренировка завершена 🎉", 20, Ui.WHITE, true));
         l.addView(Ui.label(this, "Время: " + min + " мин", 15, Ui.DIM, false), Ui.lp(this, 12));
         l.addView(Ui.label(this, "Подходов: " + Store.sets(ses), 15, Ui.DIM, false), Ui.lp(this, 4));
         l.addView(Ui.label(this, "Объём: " + Store.fmt(Math.round(Store.volume(ses))) + " кг", 15, Ui.DIM, false), Ui.lp(this, 4));
-        if (prs > 0) l.addView(Ui.label(this, "Рекордов: " + prs, 16, Ui.ACCENT, true), Ui.lp(this, 8));
+        if (prs > 0) l.addView(Ui.label(this, "Рекордов: " + prs + " · бонус " + (prs * 25) + " монет", 16, Ui.ACCENT, true), Ui.lp(this, 8));
         Button ok = Ui.button(this, "Отлично", Ui.ACCENT, Color.BLACK);
         l.addView(ok, Ui.lp(this, 16));
         final Dialog d = Ui.dialog(this, l);

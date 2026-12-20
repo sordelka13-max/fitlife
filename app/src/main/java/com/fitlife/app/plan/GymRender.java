@@ -209,7 +209,7 @@ final class GymRender {
         }
 
         // ---- футер ----
-        String foot = allDone ? "ТРЕНИРОВКА ЗАКРЫТА" : (n == 0 ? "TODAY IS YOUR DAY" : "◆ STAY CONSISTENT");
+        String foot = allDone ? "🏆 ТРЕНИРОВКА ЗАКРЫТА" : (n == 0 ? "⚡ TODAY IS YOUR DAY" : "◆ STAY CONSISTENT");
         Widgets.setText(rv, R.id.g_fl, foot, allDone ? GREEN : th.accent);
         if (doneCount > 0) {
             Widgets.setText(rv, R.id.g_fr, "↺ сброс", th.dim);

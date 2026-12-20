@@ -57,7 +57,7 @@ public final class Model {
                 Workout w = new Workout();
                 w.dow = d;
                 w.subtitle = p.length > 1 && !p[1].trim().isEmpty() ? p[1].trim() : FULL[d];
-                w.emoji = p.length > 2 && !p[2].trim().isEmpty() ? p[2].trim() : "";
+                w.emoji = p.length > 2 && !p[2].trim().isEmpty() ? p[2].trim() : "💪";
                 int i = w.subtitle.indexOf('·');
                 w.title = (i > 0 ? w.subtitle.substring(0, i) : w.subtitle).trim();
                 m.put(d, w);

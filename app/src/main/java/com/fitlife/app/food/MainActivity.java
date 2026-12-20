@@ -87,7 +87,7 @@ public class MainActivity extends Activity {
         LinearLayout sc = Ui.card(this);
         sc.setOrientation(LinearLayout.HORIZONTAL);
         sc.setGravity(Gravity.CENTER_VERTICAL);
-        sc.addView(Ui.label(this, "", 26, Ui.WHITE, false));
+        sc.addView(Ui.label(this, "😴", 26, Ui.WHITE, false));
         LinearLayout st = new LinearLayout(this);
         st.setOrientation(LinearLayout.VERTICAL);
         st.setPadding(Ui.dp(this, 12), 0, 0, 0);
@@ -109,8 +109,7 @@ public class MainActivity extends Activity {
             mh.setGravity(Gravity.CENTER_VERTICAL);
             double mk = 0;
             for (int i = 0; i < day.length(); i++) if (day.optJSONObject(i).optInt("m") == m) mk += day.optJSONObject(i).optDouble("k");
-            mh.addView(com.fitlife.app.Icons.view(this, new String[]{"sun", "plate", "bowl", "apple"}[m], 24));
-            mh.addView(Ui.label(this, "  " + Store.MEALS[m], 16, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
+            mh.addView(Ui.label(this, Store.ICONS[m] + " " + Store.MEALS[m], 16, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
             mh.addView(Ui.label(this, Math.round(mk) + " ккал", 13, Ui.DIM, false));
             TextView plus = Ui.chip(this, "＋", true);
             LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
@@ -143,7 +142,7 @@ public class MainActivity extends Activity {
         root.addView(Ui.label(this, "Совет: удерживайте запись, чтобы удалить её", 11, Ui.DIM, false), Ui.lp(this, 8));
 
         LinearLayout acts = new LinearLayout(this);
-        Button wk = Ui.button(this, "Сон и неделя", Ui.SOFT, Ui.WHITE), st2 = Ui.button(this, "Настройки", Ui.SOFT, Ui.WHITE);
+        Button wk = Ui.button(this, "😴 Сон и неделя", Ui.SOFT, Ui.WHITE), st2 = Ui.button(this, "⚙ Настройки", Ui.SOFT, Ui.WHITE);
         acts.addView(wk, new LinearLayout.LayoutParams(0, -2, 1));
         acts.addView(st2, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(acts, Ui.lp(this, 14));

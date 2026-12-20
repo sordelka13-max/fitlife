@@ -47,10 +47,10 @@ public class AddFoodActivity extends Activity {
         root.addView(mealRow, Ui.lp(this, 10));
         drawMeals();
         q = Ui.edit(this, "", false);
-        q.setHint("Поиск: курица, борщ, творог…");
+        q.setHint("🔍 Поиск: курица, борщ, творог…");
         root.addView(q, Ui.lp(this, 10));
         LinearLayout act = new LinearLayout(this);
-        Button mine = Ui.small(this, "+ Свой продукт", Ui.SOFT, Ui.WHITE), fast = Ui.small(this, "Быстро", Ui.SOFT, Ui.WHITE);
+        Button mine = Ui.small(this, "+ Свой продукт", Ui.SOFT, Ui.WHITE), fast = Ui.small(this, "⚡ Быстро", Ui.SOFT, Ui.WHITE);
         act.addView(mine);
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-2, -2);
         fl.leftMargin = Ui.dp(this, 8);
@@ -93,7 +93,7 @@ public class AddFoodActivity extends Activity {
         r.setPadding(0, Ui.dp(this, 9), 0, Ui.dp(this, 9));
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
-        t.addView(Ui.label(this, (web ? "" : "") + f[0], 15, Ui.WHITE, false));
+        t.addView(Ui.label(this, (web ? "🌐 " : "") + f[0], 15, Ui.WHITE, false));
         t.addView(Ui.label(this, "на 100 г:  " + f[1] + " ккал · Б " + f[2] + " · Ж " + f[3] + " · У " + f[4], 11, Ui.DIM, false));
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         r.addView(Ui.label(this, "›", 20, Ui.ACCENT, true));
@@ -116,7 +116,7 @@ public class AddFoodActivity extends Activity {
         for (int i = 0; i < Math.min(40, shown.size()); i++) row(shown.get(i), false);
         if (f.length() >= 3) {
             for (String[] x : online) row(x, true);
-            Button ob = Ui.small(this, onlineMsg.isEmpty() ? "Искать онлайн (Open Food Facts)" : onlineMsg, Ui.SOFT, Ui.WHITE);
+            Button ob = Ui.small(this, onlineMsg.isEmpty() ? "🌐 Искать онлайн (Open Food Facts)" : onlineMsg, Ui.SOFT, Ui.WHITE);
             results.addView(ob, Ui.lp(this, 12));
             ob.setOnClickListener(v -> searchOnline(f));
         }
@@ -216,7 +216,6 @@ public class AddFoodActivity extends Activity {
             Store.add(this, key, meal, f[0], w, k * w / 100, pr * w / 100, fa * w / 100, ca * w / 100);
             d.dismiss();
             Toast.makeText(this, "✓ Добавлено в «" + Store.MEALS[meal] + "»", Toast.LENGTH_SHORT).show();
-            com.fitlife.app.pet.Pet.reactFood(this);
             CalWidget.update(this);
         });
     }

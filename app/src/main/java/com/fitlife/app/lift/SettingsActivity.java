@@ -40,13 +40,13 @@ public class SettingsActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         LinearLayout root = Ui.page(this);
         sv.addView(root);
-        root.addView(Ui.label(this, "Настройки", 26, Ui.WHITE, true));
+        root.addView(Ui.label(this, "⚙ Настройки", 26, Ui.WHITE, true));
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
 
         root.addView(Ui.label(this, "Тема", 14, Ui.WHITE, true), Ui.lp(this, 18));
         LinearLayout tr = new LinearLayout(this);
-        Button d = Ui.button(this, "Тёмная", Ui.dark ? Ui.ACCENT : Ui.SOFT, Ui.dark ? Color.BLACK : Ui.WHITE);
-        Button l = Ui.button(this, "Светлая", !Ui.dark ? Ui.ACCENT : Ui.SOFT, !Ui.dark ? Color.BLACK : Ui.WHITE);
+        Button d = Ui.button(this, "🌙 Тёмная", Ui.dark ? Ui.ACCENT : Ui.SOFT, Ui.dark ? Color.BLACK : Ui.WHITE);
+        Button l = Ui.button(this, "☀ Светлая", !Ui.dark ? Ui.ACCENT : Ui.SOFT, !Ui.dark ? Color.BLACK : Ui.WHITE);
         tr.addView(d, new LinearLayout.LayoutParams(0, -2, 1));
         tr.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(tr, Ui.lp(this, 6));

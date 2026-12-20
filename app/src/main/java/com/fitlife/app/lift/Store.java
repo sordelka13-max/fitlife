@@ -101,6 +101,7 @@ public final class Store {
         put(s, "ex", ea);
         arr(d, "sessions").put(s);
         save(c, d);
+        com.fitlife.app.PetStore.say(c, "Погнали! Я верю в тебя 💪");
         return s;
     }
 

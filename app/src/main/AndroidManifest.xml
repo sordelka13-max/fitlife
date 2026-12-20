@@ -10,10 +10,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".PetActivity" android:exported="false" />
         <activity android:name=".MoreActivity" android:exported="false" />
         <activity android:name=".BodyActivity" android:exported="false" />
-        <activity android:name=".PetActivity" android:exported="false" />
-        <activity android:name=".FriendsActivity" android:exported="false" />
         <activity android:name=".food.MainActivity" android:exported="false" />
         <activity android:name=".food.AddFoodActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".food.SleepActivity" android:exported="false" />

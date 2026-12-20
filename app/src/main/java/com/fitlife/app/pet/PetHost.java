@@ -21,7 +21,12 @@ public final class PetHost {
         final PetView pet;
         final TextView bubble;
         final Activity act;
-        private final Runnable hide = () -> bubble.animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(220).withEndAction(() -> bubble.setVisibility(View.GONE)).start();
+        private final Runnable hide = new Runnable() {
+            @Override public void run() { hideBubble(); }
+        };
+        private void hideBubble() {
+            bubble.animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(220).withEndAction(() -> bubble.setVisibility(View.GONE)).start();
+        }
         private final Runnable idle = new Runnable() {
             @Override public void run() {
                 if (!act.isFinishing()) Pet.react(act, "idle");

@@ -99,7 +99,7 @@ public class CalWidget extends AppWidgetProvider {
         p.setStyle(Paint.Style.FILL);
         p.setTypeface(Typeface.DEFAULT);
         p.setTextSize(44);
-        cv.drawText("😴", 770, 70, p);
+        com.fitlife.app.Icons.draw(cv, "moon", 738, 22, 64);
         int sm = Store.sleepMin(Store.sleep(c, key));
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setColor(Ui.WHITE);

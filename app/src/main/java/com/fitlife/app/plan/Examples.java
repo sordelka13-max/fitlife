@@ -53,7 +53,7 @@ final class Examples {
             "\n" +
             "text 20 34 \"каб. {room}\" size=11 color=dim\n" +
             "text 84 34 \"УРОК {num}\" size=11 color=accent bold\n" +
-            "text 20 54 \"📖 {lesson}\" size=24 bold w=170\n" +
+            "text 20 54 \"{lesson}\" size=24 bold w=170\n" +
             "\n" +
             "ring 44 126 22 fraction=frac color=accent sw=6 text=\"{left}\" size=17\n" +
             "text 78 106 \"Далее:\" size=10 color=dim\n" +

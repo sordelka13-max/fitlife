@@ -135,7 +135,7 @@ final class Widgets {
             }
         }
 
-        setText(rv, R.id.s_title, "📚 " + Store.nameFor(ctx, wid, Store.TYPE_SCHOOL), th.main);
+        setText(rv, R.id.s_title, "" + Store.nameFor(ctx, wid, Store.TYPE_SCHOOL), th.main);
         setText(rv, R.id.s_day, dayLabel, th.dim);
         setText(rv, R.id.s_fl, Store.nameFor(ctx, wid, Store.TYPE_SCHOOL).toUpperCase(), th.dim);
         setText(rv, R.id.s_fr, "LESSON SCHEDULE", th.dim);
@@ -267,7 +267,7 @@ final class Widgets {
         if (list == null || list.isEmpty()) {
             setText(rv, R.id.l_room, "", th.dim);
             setText(rv, R.id.l_num, "НЕТ УРОКОВ", th.accent);
-            setText(rv, R.id.l_title, "📖 Свободно", th.main);
+            setText(rv, R.id.l_title, "Свободно", th.main);
             setText(rv, R.id.l_next_label, "", th.dim);
             setText(rv, R.id.l_next, "Добавьте расписание в приложении", th.dim);
             rv.setImageViewBitmap(R.id.l_ring, ring(th, 1f, "–"));
@@ -303,7 +303,7 @@ final class Widgets {
         if (future) numText = dayLabel + " · " + numText;
         else if (cur < 0 && up >= 0) numText = "СКОРО · " + numText;
         setText(rv, R.id.l_num, numText, th.accent);
-        setText(rv, R.id.l_title, "📖 " + main.shortName, th.main);
+        setText(rv, R.id.l_title, "" + main.shortName, th.main);
 
         // кольцо
         float frac = 1f;

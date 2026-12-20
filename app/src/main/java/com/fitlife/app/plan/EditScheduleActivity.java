@@ -52,7 +52,7 @@ public class EditScheduleActivity extends Activity {
                 : "Строка с днём (ПН, ВТ...), ниже уроки: 09:00-09:40 Предмет | Коротко | Каб.",
                 12, Ui.DIM, false), Ui.lp(this, 2));
         String defText = schedule != null ? schedule.text : (gym
-                ? "ВТ | Грудь · Бицепс | 🔥\nЖим лёжа\nЖим гантелей\n"
+                ? "ВТ | Грудь · Бицепс | \nЖим лёжа\nЖим гантелей\n"
                 : "ПН\n09:00-09:40 Математика | Матем. | 12\n10:00-10:40 Русский язык | Рус.яз | 4\n");
         textEt = Ui.editor(this, defText, 12, true);
         root.addView(textEt, Ui.lp(this, 6));

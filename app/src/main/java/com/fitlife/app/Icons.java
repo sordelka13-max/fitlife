@@ -193,7 +193,7 @@ public final class Icons {
     public static View view(Context ctx, final String name, int dp) {
         final int px = Ui.dp(ctx, dp);
         View v = new View(ctx) {
-            @Override protected void onDraw(Canvas c) { draw(c, name, 0, 0, Math.min(getWidth(), getHeight())); }
+            @Override protected void onDraw(Canvas c) { Icons.draw(c, name, 0, 0, Math.min(getWidth(), getHeight())); }
         };
         v.setLayoutParams(new android.widget.LinearLayout.LayoutParams(px, px));
         return v;

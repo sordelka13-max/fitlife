@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         LinearLayout root = Ui.page(this);
         sv.addView(root);
         SimpleDateFormat df = new SimpleDateFormat("EEEE, d MMMM", new Locale("ru"));
-        root.addView(Ui.label(this, "💪 Lift Log", 30, Ui.WHITE, true));
+        root.addView(Ui.label(this, "Lift Log", 30, Ui.WHITE, true));
         root.addView(Ui.accentBar(this), new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 4)));
         root.addView(Ui.label(this, df.format(new Date()), 13, Ui.DIM, false), Ui.lp(this, 8));
         int idx = 0;
@@ -84,10 +84,10 @@ public class MainActivity extends Activity {
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = new LinearLayout(this);
         hs.addView(chips);
-        TextView free = Ui.chip(this, "⚡ Свободная", true);
+        TextView free = Ui.chip(this, "Свободная", true);
         chips.addView(free, chipLp());
         free.setOnClickListener(v -> startWorkout("Тренировка", new String[0]));
-        String[] icons = {"🔥", "⚡", "💪"};
+        String[] icons = {"", "", ""};
         for (int i = 0; i < Store.TPL.length; i++) {
             final String[] t = Store.TPL[i];
             TextView c = Ui.chip(this, icons[i] + " " + t[0], false);
@@ -98,8 +98,8 @@ public class MainActivity extends Activity {
 
         // действия
         LinearLayout acts = new LinearLayout(this);
-        Button pr = Ui.button(this, "📈 Прогресс", Ui.SOFT, Ui.WHITE);
-        Button st = Ui.button(this, "⚙ Настройки", Ui.SOFT, Ui.WHITE);
+        Button pr = Ui.button(this, "Прогресс", Ui.SOFT, Ui.WHITE);
+        Button st = Ui.button(this, "Настройки", Ui.SOFT, Ui.WHITE);
         acts.addView(pr, new LinearLayout.LayoutParams(0, -2, 1));
         acts.addView(st, new LinearLayout.LayoutParams(0, -2, 1));
         root.addView(acts, Ui.lp(this, 12));
@@ -160,7 +160,7 @@ public class MainActivity extends Activity {
             JSONArray ss = Store.arr(e, "s");
             for (int j = 0; j < ss.length(); j++) {
                 JSONObject t = ss.optJSONObject(j);
-                sb.append(Store.fmt(t.optDouble("w"))).append("×").append(t.optInt("r")).append(t.optBoolean("pr") ? "🏆" : "").append(j < ss.length() - 1 ? "   " : "");
+                sb.append(Store.fmt(t.optDouble("w"))).append("×").append(t.optInt("r")).append(t.optBoolean("pr") ? "" : "").append(j < ss.length() - 1 ? "   " : "");
             }
             l.addView(Ui.label(this, e.optString("n"), 15, Ui.WHITE, true), Ui.lp(this, 14));
             l.addView(Ui.label(this, sb.toString(), 14, Ui.ACCENT, false), Ui.lp(this, 2));

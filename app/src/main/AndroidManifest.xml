@@ -12,6 +12,7 @@
         </activity>
         <activity android:name=".MoreActivity" android:exported="false" />
         <activity android:name=".BodyActivity" android:exported="false" />
+        <activity android:name=".PassActivity" android:exported="false" />
         <activity android:name=".PetActivity" android:exported="false" />
         <activity android:name=".FriendsActivity" android:exported="false" />
         <activity android:name=".food.MainActivity" android:exported="false" />

@@ -168,6 +168,23 @@ public class HomeActivity extends Activity {
         tiles[2].setOnClickListener(v -> open(BodyActivity.class));
         tiles[3].setOnClickListener(v -> open(com.fitlife.app.lift.ProgressActivity.class));
 
+        LinearLayout ps = Ui.card(this);
+        ps.setOrientation(LinearLayout.HORIZONTAL);
+        ps.setGravity(Gravity.CENTER_VERTICAL);
+        ps.addView(Icons.view(this, "grid", 30));
+        LinearLayout pt = new LinearLayout(this);
+        pt.setOrientation(LinearLayout.VERTICAL);
+        pt.setPadding(Ui.dp(this, 12), 0, 0, 0);
+        pt.addView(Ui.label(this, "Абонемент", 15, Ui.WHITE, true));
+        int lvl = Pass.level(this);
+        pt.addView(Ui.label(this, Pass.configured(this) ? Pass.summary(this) : "Настроить: проходки и срок", 12, lvl == 2 ? 0xFFFF453A : lvl == 1 ? 0xFFFF9F0A : Ui.DIM, lvl > 0));
+        String lk = Pass.locker(this);
+        pt.addView(Ui.label(this, lk.isEmpty() ? "Шкафчик: не записан" : "Шкафчик № " + lk + (Pass.lockerNote(this).isEmpty() ? "" : " · " + Pass.lockerNote(this)), 12, Ui.DIM, false));
+        ps.addView(pt, new LinearLayout.LayoutParams(0, -2, 1));
+        ps.addView(Ui.label(this, "›", 22, Ui.ACCENT, true));
+        root.addView(ps, Ui.lp(this, 12));
+        Ui.fadeIn(ps, idx++);
+        ps.setOnClickListener(v -> open(PassActivity.class));
         JSONObject sl = com.fitlife.app.food.Store.sleep(this, key);
         LinearLayout sc = Ui.card(this);
         sc.setOrientation(LinearLayout.HORIZONTAL);

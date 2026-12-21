@@ -41,55 +41,105 @@ public class ChartView extends View {
         a.start();
     }
 
-    private void drawSets(Canvas c) {
-        float w = getWidth(), h = getHeight(), pl = Ui.dp(getContext(), 12), pr = Ui.dp(getContext(), 20), pt = Ui.dp(getContext(), 30), pb = Ui.dp(getContext(), 30);
-        int n = sets.length;
+    /** Подписи значений над точками: справа налево, без наложений, с контуром для читаемости. */
+    private void labelPoints(Canvas c, float[] x, float[] y, String[] t, float w, float dy) {
+        Context cx = getContext();
+        float gap = Ui.dp(cx, 3), edge = Ui.dp(cx, 2);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        p.setTextSize(Ui.dp(cx, 11));
         p.setTextAlign(Paint.Align.CENTER);
-        if (n == 0) { p.setColor(Ui.DIM); p.setTextSize(Ui.dp(getContext(), 14)); c.drawText("Пока нет данных", w / 2, h / 2, p); return; }
+        p.setStrokeJoin(Paint.Join.ROUND);
+        float limit = 1e9f;
+        for (int i = x.length - 1; i >= 0; i--) {
+            float tw = p.measureText(t[i]);
+            float tx = Math.max(tw / 2 + edge, Math.min(w - tw / 2 - edge, x[i]));
+            if (tx + tw / 2 > limit - gap) continue;
+            limit = tx - tw / 2;
+            float ty = y[i] - dy;
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Ui.dp(cx, 3));
+            p.setColor(Ui.CARD);
+            c.drawText(t[i], tx, ty, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Ui.WHITE);
+            c.drawText(t[i], tx, ty, p);
+        }
+        p.setStrokeJoin(Paint.Join.MITER);
+    }
+
+    private void drawSets(Canvas c) {
+        Context cx = getContext();
+        float w = getWidth(), h = getHeight(), pl = Ui.dp(cx, 12), pr = Ui.dp(cx, 20), pt = Ui.dp(cx, 30), pb = Ui.dp(cx, 30);
+        int n = sets.length;
+        int total = 0;
+        for (double[] s : sets) total += s.length;
+        p.setTextAlign(Paint.Align.CENTER);
+        if (n == 0 || total == 0) { p.setColor(Ui.DIM); p.setTextSize(Ui.dp(cx, 14)); c.drawText("Пока нет данных", w / 2, h / 2, p); return; }
         double min = 1e18, max = -1e18;
         for (double[] s : sets) for (double v : s) { min = Math.min(min, v); max = Math.max(max, v); }
         if (max == min) { max += 1; min -= 1; }
-        final double lo = min - (max - min) * 0.15, hi = max + (max - min) * 0.15;
+        final double lo = min - (max - min) * 0.2, hi = max + (max - min) * 0.2;
+        float ph = h - pt - pb, slot = (w - pl - pr) / n;
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(Ui.dp(getContext(), 1));
+        p.setStrokeWidth(Ui.dp(cx, 1));
         p.setColor(Ui.STROKE);
-        for (int i = 0; i < 4; i++) { float y = pt + (h - pt - pb) * i / 3f; c.drawLine(pl, y, w - pr, y, p); }
-        float[] px = new float[n], ym = new float[n];
+        for (int i = 0; i < 4; i++) { float y = pt + ph * i / 3f; c.drawLine(pl, y, w - pr, y, p); }
+        for (int i = 1; i < n; i++) { float x = pl + slot * i; c.drawLine(x, pt, x, h - pb, p); }
+
+        // все подходы подряд: каждая тренировка занимает свой отрезок по горизонтали
+        float[] px = new float[total], py = new float[total];
+        String[] tx = new String[total];
+        int m = 0;
+        for (int i = 0; i < n; i++) {
+            int k = sets[i].length;
+            for (int j = 0; j < k; j++) {
+                float f = k == 1 ? 0.5f : j / (float) (k - 1);
+                px[m] = pl + slot * i + slot * (0.12f + 0.76f * f);
+                py[m] = pt + ph * (float) (1 - (sets[i][j] - lo) / (hi - lo));
+                tx[m] = Store.fmt(sets[i][j]);
+                m++;
+            }
+        }
+
         c.save();
         c.clipRect(0, 0, w * reveal, h);
         Path line = new Path();
-        int acc = Ui.ACCENT & 0x00FFFFFF;
-        for (int i = 0; i < n; i++) {
-            px[i] = pl + (w - pl - pr) * (n == 1 ? 0.5f : i / (float) (n - 1));
-            double mx = -1e18, mn = 1e18;
-            for (double v : sets[i]) { mx = Math.max(mx, v); mn = Math.min(mn, v); }
-            ym[i] = pt + (h - pt - pb) * (float) (1 - (mx - lo) / (hi - lo));
-            float yMin = pt + (h - pt - pb) * (float) (1 - (mn - lo) / (hi - lo));
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Ui.dp(getContext(), 3)); p.setStrokeCap(Paint.Cap.ROUND);
-            p.setColor(0x44000000 | acc);
-            c.drawLine(px[i], ym[i], px[i], yMin, p);
-            p.setStyle(Paint.Style.FILL);
-            for (double v : sets[i]) {
-                p.setColor(0xAA000000 | acc);
-                c.drawCircle(px[i], pt + (h - pt - pb) * (float) (1 - (v - lo) / (hi - lo)), Ui.dp(getContext(), 4), p);
-            }
-            if (i == 0) line.moveTo(px[i], ym[i]);
-            else { float mxp = (px[i - 1] + px[i]) / 2f; line.cubicTo(mxp, ym[i - 1], mxp, ym[i], px[i], ym[i]); }
+        for (int i = 0; i < total; i++) {
+            if (i == 0) line.moveTo(px[i], py[i]);
+            else { float mx = (px[i - 1] + px[i]) / 2f; line.cubicTo(mx, py[i - 1], mx, py[i], px[i], py[i]); }
         }
-        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Ui.dp(getContext(), 2)); p.setColor(Ui.ACCENT);
-        c.drawPath(line, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Ui.dp(cx, 3));
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setColor(Ui.ACCENT);
+        if (total > 1) c.drawPath(line, p);
+        p.setStrokeJoin(Paint.Join.MITER);
         p.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < n; i++) { p.setColor(Ui.CARD); c.drawCircle(px[i], ym[i], Ui.dp(getContext(), 6), p); p.setColor(Ui.ACCENT); c.drawCircle(px[i], ym[i], Ui.dp(getContext(), 4), p); }
+        for (int i = 0; i < total; i++) {
+            p.setColor(Ui.CARD);
+            c.drawCircle(px[i], py[i], Ui.dp(cx, 6), p);
+            p.setColor(Ui.ACCENT);
+            c.drawCircle(px[i], py[i], Ui.dp(cx, 4), p);
+        }
+        labelPoints(c, px, py, tx, w, Ui.dp(cx, 10));
         c.restore();
+
         p.setTypeface(Typeface.DEFAULT);
-        p.setTextSize(Ui.dp(getContext(), 11));
+        p.setTextSize(Ui.dp(cx, 11));
         p.setColor(Ui.DIM);
+        p.setStyle(Paint.Style.FILL);
+        if (slot >= Ui.dp(cx, 48)) {
+            p.setTextAlign(Paint.Align.CENTER);
+            for (int i = 0; i < n && i < xs.length; i++) c.drawText(xs[i], pl + slot * (i + 0.5f), h - Ui.dp(cx, 8), p);
+        } else {
+            p.setTextAlign(Paint.Align.LEFT);
+            if (xs.length > 0) c.drawText(xs[0], pl, h - Ui.dp(cx, 8), p);
+            p.setTextAlign(Paint.Align.RIGHT);
+            if (n > 1 && xs.length > 1) c.drawText(xs[n - 1], w - pr, h - Ui.dp(cx, 8), p);
+        }
         p.setTextAlign(Paint.Align.LEFT);
-        if (xs.length > 0) c.drawText(xs[0], pl, h - Ui.dp(getContext(), 8), p);
-        p.setTextAlign(Paint.Align.RIGHT);
-        if (n > 1 && xs.length > 1) c.drawText(xs[n - 1], w - pr, h - Ui.dp(getContext(), 8), p);
-        p.setTextAlign(Paint.Align.LEFT);
-        c.drawText("точки: все подходы · линия: максимум", pl, Ui.dp(getContext(), 14), p);
+        c.drawText("каждая точка — подход, подпись — вес (кг)", pl, Ui.dp(cx, 14), p);
     }
 
     @Override
@@ -148,10 +198,11 @@ public class ChartView extends View {
             c.drawCircle(px[i], py[i], Ui.dp(getContext(), last ? 4 : 3), p);
         }
         c.restore();
-        p.setTypeface(Typeface.DEFAULT_BOLD);
-        p.setTextSize(Ui.dp(getContext(), 13));
-        p.setColor(Ui.WHITE);
-        if (reveal > 0.95f) c.drawText(Store.fmt(ys[n - 1]) + " " + unit, Math.min(w - pr - Ui.dp(getContext(), 30), Math.max(pl + Ui.dp(getContext(), 30), px[n - 1])), py[n - 1] - Ui.dp(getContext(), 12), p);
+        if (reveal > 0.95f) {
+            String[] tl = new String[n];
+            for (int i = 0; i < n; i++) tl[i] = Store.fmt(ys[i]) + (i == n - 1 ? " " + unit : "");
+            labelPoints(c, px, py, tl, w, Ui.dp(getContext(), 12));
+        }
         p.setTypeface(Typeface.DEFAULT);
         p.setTextSize(Ui.dp(getContext(), 11));
         p.setColor(Ui.DIM);

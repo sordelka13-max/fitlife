@@ -81,9 +81,17 @@ public final class PetHost {
                 }
             });
             postDelayed(idle, 60000);
+            setVisibility(Pet.enabled(a) ? View.VISIBLE : View.GONE);
+        }
+
+        @Override
+        protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(visibility);
+            if (visibility == View.VISIBLE) setVisibility(Pet.enabled(act) ? View.VISIBLE : View.GONE);
         }
 
         void say(String text, int mood) {
+            if (!Pet.enabled(act)) return;
             bubble.setText(text);
             bubble.setVisibility(View.VISIBLE);
             bubble.setAlpha(0f);

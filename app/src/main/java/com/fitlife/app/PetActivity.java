@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -62,6 +63,18 @@ public class PetActivity extends Activity {
         Ui.fadeIn(card, 0);
         big.setOnClickListener(v -> { big.jump(); big.setMood(1, 1800); });
         nm.setOnClickListener(v -> askName());
+        Button rn = Ui.button(this, "Переименовать", Ui.SOFT, Ui.WHITE);
+        card.addView(rn, Ui.lp(this, 10));
+        rn.setOnClickListener(v -> askName());
+
+        LinearLayout tg = Ui.card(this);
+        boolean petOn = Pet.enabled(this);
+        tg.addView(Ui.label(this, "Питомец на экранах", 15, Ui.WHITE, true));
+        tg.addView(Ui.label(this, petOn ? "Питомец гуляет по всем экранам приложения." : "Питомец спрятан. Монеты и образы никуда не пропадают.", 12, Ui.DIM, false), Ui.lp(this, 2));
+        Button sw = Ui.button(this, petOn ? "Выключить питомца" : "Включить питомца", petOn ? Ui.SOFT : Ui.ACCENT, petOn ? Ui.WHITE : Color.BLACK);
+        tg.addView(sw, Ui.lp(this, 10));
+        root.addView(tg, Ui.lp(this, 12));
+        sw.setOnClickListener(v -> { Pet.setEnabled(this, !Pet.enabled(this)); build(); });
 
         root.addView(Ui.label(this, "Образы", 18, Ui.WHITE, true), Ui.lp(this, 20));
         String cur = Pet.skin(this);
@@ -115,6 +128,8 @@ public class PetActivity extends Activity {
         LinearLayout l = Ui.sheet(this);
         l.addView(Ui.label(this, "Имя питомца", 18, Ui.WHITE, true));
         final EditText e = Ui.edit(this, Pet.name(this), false);
+        e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(20)});
+        e.setSelectAllOnFocus(true);
         l.addView(e, Ui.lp(this, 10));
         Button ok = Ui.button(this, "Сохранить", Ui.ACCENT, Color.BLACK);
         l.addView(ok, Ui.lp(this, 12));

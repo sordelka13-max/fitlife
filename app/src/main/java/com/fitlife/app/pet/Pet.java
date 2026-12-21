@@ -33,6 +33,10 @@ public final class Pet {
 
     public static String name(Context c) { return p(c).getString("pet_name", "Серийчик"); }
 
+    public static boolean enabled(Context c) { return p(c).getBoolean("pet_on", true); }
+
+    public static void setEnabled(Context c, boolean on) { p(c).edit().putBoolean("pet_on", on).apply(); }
+
     public static String owner(Context c) { return p(c).getString("owner", "Игрок"); }
 
     public static boolean owned(Context c, String id) { return id.equals("classic") || ("," + p(c).getString("owned", "") + ",").contains("," + id + ","); }

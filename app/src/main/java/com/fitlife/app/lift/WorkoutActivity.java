@@ -401,6 +401,20 @@ public class WorkoutActivity extends Activity {
         l.addView(Ui.label(this, "Подходов: " + Store.sets(ses), 15, Ui.DIM, false), Ui.lp(this, 4));
         l.addView(Ui.label(this, "Объём: " + Store.fmt(Math.round(Store.volume(ses))) + " кг", 15, Ui.DIM, false), Ui.lp(this, 4));
         if (prs > 0) l.addView(Ui.label(this, "Рекордов: " + prs, 16, Ui.ACCENT, true), Ui.lp(this, 8));
+        String lockerNo = com.fitlife.app.Pass.locker(this);
+        if (!lockerNo.isEmpty()) {
+            String lockerNote = com.fitlife.app.Pass.lockerNote(this);
+            final TextView lockerMsg = Ui.label(this, "Не забудьте вещи: шкафчик № " + lockerNo + (lockerNote.isEmpty() ? "" : " (" + lockerNote + ")"), 16, 0xFFFF9F0A, true);
+            l.addView(lockerMsg, Ui.lp(this, 14));
+            final Button got = Ui.small(this, "Забрал вещи", Ui.SOFT, Ui.WHITE);
+            l.addView(got, Ui.lp(this, 8));
+            got.setOnClickListener(v -> {
+                com.fitlife.app.Pass.clearLocker(this);
+                lockerMsg.setText("Шкафчик освобождён");
+                lockerMsg.setTextColor(Ui.DIM);
+                got.setVisibility(View.GONE);
+            });
+        }
         Button ok = Ui.button(this, "Отлично", Ui.ACCENT, Color.BLACK);
         l.addView(ok, Ui.lp(this, 16));
         final Dialog d = Ui.dialog(this, l);

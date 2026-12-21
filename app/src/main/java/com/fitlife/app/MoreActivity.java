@@ -68,6 +68,7 @@ public class MoreActivity extends Activity {
         row("users", "Друзья", "таблица лидеров по кодам", "Открыть", () -> startActivity(new Intent(this, FriendsActivity.class)));
         row("dumbbell", "План недели и шаблоны", "расписание тренировок, свои виджеты", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.plan.MainActivity.class)));
         row("scale", "Вес тела", "запись и график", "Открыть", () -> startActivity(new Intent(this, BodyActivity.class)));
+        row("scale", "Замеры и фото", "грудь, талия, бёдра, бицепс и фото до/после", "Открыть", () -> startActivity(new Intent(this, MeasureActivity.class)));
         row("apple", "Профиль и цели питания", "расчёт КБЖУ, цель сна", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.food.SettingsActivity.class)));
         row("dumbbell", "Настройки тренировок", "отдых, шаг веса, цель недели", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.lift.SettingsActivity.class)));
         row("drop", "Цель воды", Store.waterGoal(this) + " мл в день", "Изменить", () -> Ui.input(this, "Цель воды, мл", String.valueOf(Store.waterGoal(this)), t -> {

@@ -1,0 +1,166 @@
+--- a/app/src/main/java/com/fitlife/app/HomeActivity.java
++++ b/app/src/main/java/com/fitlife/app/HomeActivity.java
+@@ -185,6 +185,30 @@
+         root.addView(ps, Ui.lp(this, 12));
+         Ui.fadeIn(ps, idx++);
+         ps.setOnClickListener(v -> open(PassActivity.class));
++
++        LinearLayout ms = Ui.card(this);
++        ms.setOrientation(LinearLayout.HORIZONTAL);
++        ms.setGravity(Gravity.CENTER_VERTICAL);
++        ms.addView(Icons.view(this, "scale", 30));
++        LinearLayout mt = new LinearLayout(this);
++        mt.setOrientation(LinearLayout.VERTICAL);
++        mt.setPadding(Ui.dp(this, 12), 0, 0, 0);
++        mt.addView(Ui.label(this, "Замеры и фото", 15, Ui.WHITE, true));
++        org.json.JSONArray mEn = Measures.entries(this);
++        int mPh = Measures.photos(this).length();
++        String msub;
++        if (mEn.length() == 0 && mPh == 0) {
++            msub = "Запишите замеры и добавьте фото прогресса";
++        } else {
++            String ld = mEn.length() == 0 ? "" : mEn.optJSONObject(mEn.length() - 1).optString("d");
++            msub = (ld.length() == 8 ? "Последний замер " + ld.substring(6) + "." + ld.substring(4, 6) : "Замеров пока нет") + " · фото: " + mPh;
++        }
++        mt.addView(Ui.label(this, msub, 12, Ui.DIM, false));
++        ms.addView(mt, new LinearLayout.LayoutParams(0, -2, 1));
++        ms.addView(Ui.label(this, "›", 22, Ui.ACCENT, true));
++        root.addView(ms, Ui.lp(this, 12));
++        Ui.fadeIn(ms, idx++);
++        ms.setOnClickListener(v -> open(MeasureActivity.class));
+         JSONObject sl = com.fitlife.app.food.Store.sleep(this, key);
+         LinearLayout sc = Ui.card(this);
+         sc.setOrientation(LinearLayout.HORIZONTAL);
+--- a/app/src/main/java/com/fitlife/app/lift/Store.java
++++ b/app/src/main/java/com/fitlife/app/lift/Store.java
+@@ -16,12 +16,38 @@
+ public final class Store {
+     public static final String[][] LIB = {
+             {"Жим лёжа", "Грудь"}, {"Жим гантелей", "Грудь"}, {"Разведение гантелей лёжа", "Грудь"}, {"Отжимания на брусьях", "Грудь"},
+-            {"Подтягивания", "Спина"}, {"Вертикальная тяга обратным хватом", "Спина"}, {"Тяга гантелей в наклоне", "Спина"},
+-            {"Горизонтальная тяга", "Спина"}, {"Становая тяга", "Спина"},
++            {"Жим штанги на наклонной скамье", "Грудь"}, {"Жим гантелей на наклонной скамье", "Грудь"}, {"Жим на наклонной скамье головой вниз", "Грудь"}, {"Жим лёжа в Смите", "Грудь"},
++            {"Жим в Смите на наклонной скамье", "Грудь"}, {"Жим в тренажёре сидя (грудь)", "Грудь"}, {"Жим в рычажном тренажёре (грудь)", "Грудь"}, {"Сведение рук в тренажёре (бабочка)", "Грудь"},
++            {"Сведение рук на блоках (кроссовер)", "Грудь"}, {"Сведение рук на нижних блоках", "Грудь"}, {"Разведение гантелей на наклонной скамье", "Грудь"}, {"Пуловер с гантелью", "Грудь"},
++            {"Отжимания от пола", "Грудь"}, {"Отжимания с упором ног на скамью", "Грудь"},
++            {"Подтягивания", "Спина"}, {"Вертикальная тяга обратным хватом", "Спина"}, {"Тяга гантелей в наклоне", "Спина"}, {"Горизонтальная тяга", "Спина"},
++            {"Становая тяга", "Спина"}, {"Подтягивания широким хватом", "Спина"}, {"Подтягивания обратным хватом", "Спина"}, {"Подтягивания в гравитроне", "Спина"},
++            {"Вертикальная тяга широким хватом", "Спина"}, {"Вертикальная тяга узким хватом", "Спина"}, {"Тяга штанги в наклоне", "Спина"}, {"Тяга Т-грифа", "Спина"},
++            {"Тяга гантели одной рукой в упоре", "Спина"}, {"Тяга в рычажном тренажёре", "Спина"}, {"Тяга в тренажёре с упором в грудь", "Спина"}, {"Тяга прямыми руками на верхнем блоке", "Спина"},
++            {"Гиперэкстензия", "Спина"}, {"Становая тяга сумо", "Спина"}, {"Шраги со штангой", "Спина"}, {"Шраги с гантелями", "Спина"},
++            {"Шраги в тренажёре", "Спина"},
+             {"Подъём штанги на бицепс", "Руки"}, {"Подъём гантелей сидя", "Руки"}, {"Разгибания со штангой лёжа", "Руки"}, {"Разгибания на блоке", "Руки"},
+-            {"Жим штанги сидя", "Плечи"}, {"Махи в стороны и перед собой", "Плечи"},
+-            {"Приседания со штангой", "Ноги"}, {"Разгибания на ноги", "Ноги"}, {"Выпады", "Ноги"}, {"Жим ногами", "Ноги"}, {"Румынская тяга", "Ноги"},
+-            {"Скручивания", "Пресс"}, {"Подъём ног в висе", "Пресс"}};
++            {"Подъём EZ-штанги на бицепс", "Руки"}, {"Молотковые сгибания", "Руки"}, {"Сгибания на скамье Скотта", "Руки"}, {"Сгибания рук в тренажёре", "Руки"},
++            {"Сгибания на нижнем блоке", "Руки"}, {"Концентрированные сгибания", "Руки"}, {"Подъём гантелей на наклонной скамье", "Руки"}, {"Французский жим с гантелями", "Руки"},
++            {"Жим узким хватом", "Руки"}, {"Обратные отжимания от скамьи", "Руки"}, {"Отжимания узким хватом", "Руки"}, {"Разгибания с канатной рукоятью", "Руки"},
++            {"Разгибания рук в тренажёре", "Руки"}, {"Разгибания из-за головы с гантелью", "Руки"}, {"Разгибания одной рукой на блоке", "Руки"}, {"Сгибания запястий со штангой", "Руки"},
++            {"Разгибания запястий со штангой", "Руки"},
++            {"Жим штанги сидя", "Плечи"}, {"Махи в стороны и перед собой", "Плечи"}, {"Жим штанги стоя", "Плечи"}, {"Жим гантелей сидя", "Плечи"},
++            {"Жим Арнольда", "Плечи"}, {"Жим от плеч в тренажёре", "Плечи"}, {"Жим в Смите сидя", "Плечи"}, {"Махи гантелями в стороны", "Плечи"},
++            {"Махи гантелями перед собой", "Плечи"}, {"Махи в сторону на нижнем блоке", "Плечи"}, {"Махи в стороны в тренажёре", "Плечи"}, {"Разведение гантелей в наклоне", "Плечи"},
++            {"Обратные разведения в тренажёре", "Плечи"}, {"Тяга к лицу на верхнем блоке", "Плечи"}, {"Тяга штанги к подбородку", "Плечи"},
++            {"Приседания со штангой", "Ноги"}, {"Разгибания на ноги", "Ноги"}, {"Выпады", "Ноги"}, {"Жим ногами", "Ноги"},
++            {"Румынская тяга", "Ноги"}, {"Приседания в Смите", "Ноги"}, {"Фронтальные приседания", "Ноги"}, {"Гоблет-приседания", "Ноги"},
++            {"Болгарские сплит-приседания", "Ноги"}, {"Гакк-приседания", "Ноги"}, {"Выпады с гантелями", "Ноги"}, {"Зашагивания на платформу", "Ноги"},
++            {"Сгибания ног лёжа", "Ноги"}, {"Сгибания ног сидя", "Ноги"}, {"Становая тяга на прямых ногах", "Ноги"}, {"Наклоны со штангой (доброе утро)", "Ноги"},
++            {"Подъём на носки стоя", "Ноги"}, {"Подъём на носки сидя", "Ноги"}, {"Подъём на носки в жиме ногами", "Ноги"}, {"Разведение ног в тренажёре", "Ноги"},
++            {"Сведение ног в тренажёре", "Ноги"}, {"Ягодичный мостик", "Ноги"}, {"Ягодичный мостик со штангой", "Ноги"}, {"Отведение ноги на нижнем блоке", "Ноги"},
++            {"Отведение ноги назад в тренажёре", "Ноги"},
++            {"Скручивания", "Пресс"}, {"Подъём ног в висе", "Пресс"}, {"Подъём колен в висе", "Пресс"}, {"Скручивания на наклонной скамье", "Пресс"},
++            {"Скручивания на верхнем блоке", "Пресс"}, {"Скручивания в тренажёре", "Пресс"}, {"Обратные скручивания", "Пресс"}, {"Подъём ног лёжа", "Пресс"},
++            {"Русский твист", "Пресс"}, {"Ролик для пресса", "Пресс"}, {"Рубка дров на блоке", "Пресс"}, {"Планка", "Пресс"},
++            {"Боковая планка", "Пресс"},
++            {"Фермерская прогулка", "Другое"}, {"Махи гирей", "Другое"}};
+     public static final String[][] TPL = {
+             {"Грудь · Бицепс", "Разведение гантелей лёжа|Жим лёжа|Жим гантелей|Подъём штанги на бицепс|Подъём гантелей сидя"},
+             {"Спина · Трицепс", "Подтягивания|Вертикальная тяга обратным хватом|Тяга гантелей в наклоне|Горизонтальная тяга|Разгибания со штангой лёжа|Разгибания на блоке"},
+@@ -108,7 +134,14 @@
+         List<String[]> out = new ArrayList<>();
+         for (String[] x : LIB) out.add(x);
+         JSONArray cu = arr(d, "custom");
+-        for (int i = 0; i < cu.length(); i++) { JSONObject o = cu.optJSONObject(i); if (o != null) out.add(new String[]{o.optString("n"), o.optString("g", "Другое")}); }
++        for (int i = 0; i < cu.length(); i++) {
++            JSONObject o = cu.optJSONObject(i);
++            if (o == null) continue;
++            String nm = o.optString("n");
++            boolean dup = false;
++            for (String[] x : LIB) if (x[0].equalsIgnoreCase(nm)) { dup = true; break; }
++            if (!dup) out.add(new String[]{nm, o.optString("g", "Другое")});
++        }
+         return out;
+     }
+ 
+--- a/app/src/main/java/com/fitlife/app/lift/WorkoutActivity.java
++++ b/app/src/main/java/com/fitlife/app/lift/WorkoutActivity.java
+@@ -322,6 +322,12 @@
+         final android.widget.EditText q = Ui.edit(this, "", false);
+         q.setHint("Поиск или новое упражнение");
+         box.addView(q, Ui.lp(this, 10));
++        final String[] grpSel = {""};
++        final LinearLayout frow = new LinearLayout(this);
++        android.widget.HorizontalScrollView fhs = new android.widget.HorizontalScrollView(this);
++        fhs.setHorizontalScrollBarEnabled(false);
++        fhs.addView(frow);
++        box.addView(fhs, Ui.lp(this, 4));
+         final LinearLayout items = new LinearLayout(this);
+         items.setOrientation(LinearLayout.VERTICAL);
+         ScrollView sv = new ScrollView(this);
+@@ -345,6 +351,7 @@
+             List<String[]> lib = Store.library(db);
+             for (final String[] e : lib) {
+                 if (!f.isEmpty() && !e[0].toLowerCase(Locale.ROOT).contains(f)) continue;
++                if (!grpSel[0].isEmpty() && !e[1].equals(grpSel[0])) continue;
+                 if (e[0].toLowerCase(Locale.ROOT).equals(f)) exact = true;
+                 LinearLayout r = new LinearLayout(this);
+                 r.setGravity(Gravity.CENTER_VERTICAL);
+@@ -361,6 +368,23 @@
+                 c.setOnClickListener(v -> { d.dismiss(); Store.addCustom(this, db, name); addExercise(name); });
+             }
+         };
++        final String[] fNames = {"Все", "Грудь", "Спина", "Ноги", "Плечи", "Руки", "Пресс", "Другое"};
++        final TextView[] fChips = new TextView[fNames.length];
++        for (int fi = 0; fi < fNames.length; fi++) {
++            final int fk = fi;
++            fChips[fi] = Ui.chip(this, fNames[fi], fi == 0);
++            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-2, -2);
++            fp.rightMargin = Ui.dp(this, 6);
++            frow.addView(fChips[fi], fp);
++            fChips[fi].setOnClickListener(v -> {
++                grpSel[0] = fk == 0 ? "" : fNames[fk];
++                for (int fj = 0; fj < fChips.length; fj++) {
++                    fChips[fj].setBackground(Ui.shape(this, fj == fk ? Ui.ACCENT : Ui.SOFT, 20));
++                    fChips[fj].setTextColor(fj == fk ? 0xFF000000 : Ui.WHITE);
++                }
++                fill[0].run();
++            });
++        }
+         q.addTextChangedListener(new TextWatcher() {
+             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+             public void onTextChanged(CharSequence s, int a, int b, int c) { fill[0].run(); }
+--- a/app/src/main/java/com/fitlife/app/Measures.java
++++ b/app/src/main/java/com/fitlife/app/Measures.java
+@@ -15,8 +15,8 @@
+ 
+ /** Замеры тела (в сантиметрах) и фото прогресса. Фото лежат только во внутренней памяти приложения. */
+ public final class Measures {
+-    public static final String[] KEYS = {"chest", "waist", "hips", "shoulders", "biceps", "thigh"};
+-    public static final String[] NAMES = {"Грудь", "Талия", "Бёдра", "Плечи", "Бицепс", "Бедро"};
++    public static final String[] KEYS = {"chest", "back", "waist", "hips", "shoulders", "biceps", "thigh"};
++    public static final String[] NAMES = {"Грудь", "Спина", "Талия", "Бёдра", "Плечи", "Бицепс", "Бедро"};
+ 
+     private static JSONArray arr(Context c, String key) {
+         try { return new JSONArray(Store.p(c).getString(key, "[]")); } catch (Exception e) { return new JSONArray(); }
+--- a/app/src/main/java/com/fitlife/app/MeasureActivity.java
++++ b/app/src/main/java/com/fitlife/app/MeasureActivity.java
+@@ -213,7 +213,7 @@
+     private void measureDialog() {
+         LinearLayout l = Ui.sheet(this);
+         l.addView(Ui.label(this, "Замеры, см", 18, Ui.WHITE, true));
+-        l.addView(Ui.label(this, "Заполните то, что измерили. Пустые поля не сохраняются, в подсказке прошлый замер.", 12, Ui.DIM, false), Ui.lp(this, 4));
++        l.addView(Ui.label(this, "Заполните то, что измерили. Пустые поля не сохраняются, в подсказке прошлый замер. Спина — ширина по лопаткам.", 12, Ui.DIM, false), Ui.lp(this, 4));
+         final EditText[] f = new EditText[Measures.KEYS.length];
+         for (int r = 0; r < f.length; r += 2) {
+             LinearLayout row = new LinearLayout(this);

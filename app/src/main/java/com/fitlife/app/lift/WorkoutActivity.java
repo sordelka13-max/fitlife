@@ -322,6 +322,12 @@ public class WorkoutActivity extends Activity {
         final android.widget.EditText q = Ui.edit(this, "", false);
         q.setHint("Поиск или новое упражнение");
         box.addView(q, Ui.lp(this, 10));
+        final String[] grpSel = {""};
+        final LinearLayout frow = new LinearLayout(this);
+        android.widget.HorizontalScrollView fhs = new android.widget.HorizontalScrollView(this);
+        fhs.setHorizontalScrollBarEnabled(false);
+        fhs.addView(frow);
+        box.addView(fhs, Ui.lp(this, 4));
         final LinearLayout items = new LinearLayout(this);
         items.setOrientation(LinearLayout.VERTICAL);
         ScrollView sv = new ScrollView(this);
@@ -345,6 +351,7 @@ public class WorkoutActivity extends Activity {
             List<String[]> lib = Store.library(db);
             for (final String[] e : lib) {
                 if (!f.isEmpty() && !e[0].toLowerCase(Locale.ROOT).contains(f)) continue;
+                if (!grpSel[0].isEmpty() && !e[1].equals(grpSel[0])) continue;
                 if (e[0].toLowerCase(Locale.ROOT).equals(f)) exact = true;
                 LinearLayout r = new LinearLayout(this);
                 r.setGravity(Gravity.CENTER_VERTICAL);
@@ -361,6 +368,23 @@ public class WorkoutActivity extends Activity {
                 c.setOnClickListener(v -> { d.dismiss(); Store.addCustom(this, db, name); addExercise(name); });
             }
         };
+        final String[] fNames = {"Все", "Грудь", "Спина", "Ноги", "Плечи", "Руки", "Пресс", "Другое"};
+        final TextView[] fChips = new TextView[fNames.length];
+        for (int fi = 0; fi < fNames.length; fi++) {
+            final int fk = fi;
+            fChips[fi] = Ui.chip(this, fNames[fi], fi == 0);
+            LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-2, -2);
+            fp.rightMargin = Ui.dp(this, 6);
+            frow.addView(fChips[fi], fp);
+            fChips[fi].setOnClickListener(v -> {
+                grpSel[0] = fk == 0 ? "" : fNames[fk];
+                for (int fj = 0; fj < fChips.length; fj++) {
+                    fChips[fj].setBackground(Ui.shape(this, fj == fk ? Ui.ACCENT : Ui.SOFT, 20));
+                    fChips[fj].setTextColor(fj == fk ? 0xFF000000 : Ui.WHITE);
+                }
+                fill[0].run();
+            });
+        }
         q.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             public void onTextChanged(CharSequence s, int a, int b, int c) { fill[0].run(); }

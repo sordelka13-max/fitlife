@@ -15,8 +15,8 @@ import org.json.JSONObject;
 
 /** Замеры тела (в сантиметрах) и фото прогресса. Фото лежат только во внутренней памяти приложения. */
 public final class Measures {
-    public static final String[] KEYS = {"chest", "waist", "hips", "shoulders", "biceps", "thigh"};
-    public static final String[] NAMES = {"Грудь", "Талия", "Бёдра", "Плечи", "Бицепс", "Бедро"};
+    public static final String[] KEYS = {"chest", "back", "waist", "hips", "shoulders", "biceps", "thigh"};
+    public static final String[] NAMES = {"Грудь", "Спина", "Талия", "Бёдра", "Плечи", "Бицепс", "Бедро"};
 
     private static JSONArray arr(Context c, String key) {
         try { return new JSONArray(Store.p(c).getString(key, "[]")); } catch (Exception e) { return new JSONArray(); }

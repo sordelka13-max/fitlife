@@ -213,7 +213,7 @@ public class MeasureActivity extends Activity {
     private void measureDialog() {
         LinearLayout l = Ui.sheet(this);
         l.addView(Ui.label(this, "Замеры, см", 18, Ui.WHITE, true));
-        l.addView(Ui.label(this, "Заполните то, что измерили. Пустые поля не сохраняются, в подсказке прошлый замер.", 12, Ui.DIM, false), Ui.lp(this, 4));
+        l.addView(Ui.label(this, "Заполните то, что измерили. Пустые поля не сохраняются, в подсказке прошлый замер. Спина — ширина по лопаткам.", 12, Ui.DIM, false), Ui.lp(this, 4));
         final EditText[] f = new EditText[Measures.KEYS.length];
         for (int r = 0; r < f.length; r += 2) {
             LinearLayout row = new LinearLayout(this);

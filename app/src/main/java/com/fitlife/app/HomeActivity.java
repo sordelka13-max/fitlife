@@ -185,6 +185,30 @@ public class HomeActivity extends Activity {
         root.addView(ps, Ui.lp(this, 12));
         Ui.fadeIn(ps, idx++);
         ps.setOnClickListener(v -> open(PassActivity.class));
+
+        LinearLayout ms = Ui.card(this);
+        ms.setOrientation(LinearLayout.HORIZONTAL);
+        ms.setGravity(Gravity.CENTER_VERTICAL);
+        ms.addView(Icons.view(this, "scale", 30));
+        LinearLayout mt = new LinearLayout(this);
+        mt.setOrientation(LinearLayout.VERTICAL);
+        mt.setPadding(Ui.dp(this, 12), 0, 0, 0);
+        mt.addView(Ui.label(this, "Замеры и фото", 15, Ui.WHITE, true));
+        org.json.JSONArray mEn = Measures.entries(this);
+        int mPh = Measures.photos(this).length();
+        String msub;
+        if (mEn.length() == 0 && mPh == 0) {
+            msub = "Запишите замеры и добавьте фото прогресса";
+        } else {
+            String ld = mEn.length() == 0 ? "" : mEn.optJSONObject(mEn.length() - 1).optString("d");
+            msub = (ld.length() == 8 ? "Последний замер " + ld.substring(6) + "." + ld.substring(4, 6) : "Замеров пока нет") + " · фото: " + mPh;
+        }
+        mt.addView(Ui.label(this, msub, 12, Ui.DIM, false));
+        ms.addView(mt, new LinearLayout.LayoutParams(0, -2, 1));
+        ms.addView(Ui.label(this, "›", 22, Ui.ACCENT, true));
+        root.addView(ms, Ui.lp(this, 12));
+        Ui.fadeIn(ms, idx++);
+        ms.setOnClickListener(v -> open(MeasureActivity.class));
         JSONObject sl = com.fitlife.app.food.Store.sleep(this, key);
         LinearLayout sc = Ui.card(this);
         sc.setOrientation(LinearLayout.HORIZONTAL);

@@ -180,6 +180,8 @@ public class HomeActivity extends Activity {
         pt.addView(Ui.label(this, Pass.configured(this) ? Pass.summary(this) : "Настроить: проходки и срок", 12, lvl == 2 ? 0xFFFF453A : lvl == 1 ? 0xFFFF9F0A : Ui.DIM, lvl > 0));
         String lk = Pass.locker(this);
         pt.addView(Ui.label(this, lk.isEmpty() ? "Шкафчик: не записан" : "Шкафчик № " + lk + (Pass.lockerNote(this).isEmpty() ? "" : " · " + Pass.lockerNote(this)), 12, Ui.DIM, false));
+        String gymLine = Gym.homeLine(this);
+        if (!gymLine.isEmpty()) pt.addView(Ui.label(this, gymLine, 12, Ui.ACCENT, false));
         ps.addView(pt, new LinearLayout.LayoutParams(0, -2, 1));
         ps.addView(Ui.label(this, "›", 22, Ui.ACCENT, true));
         root.addView(ps, Ui.lp(this, 12));

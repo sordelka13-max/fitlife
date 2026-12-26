@@ -211,7 +211,7 @@ public class WorkoutActivity extends Activity {
     private TextView stepBtn(String t) {
         TextView v = Ui.label(this, t, 20, Ui.ACCENT, true);
         v.setGravity(Gravity.CENTER);
-        v.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+        v.setPadding(Ui.dp(this, 7), Ui.dp(this, 8), Ui.dp(this, 7), Ui.dp(this, 8));
         Ui.press(v);
         return v;
     }
@@ -235,6 +235,8 @@ public class WorkoutActivity extends Activity {
         TextView m = stepBtn("−"), p = stepBtn("+");
         final TextView v = Ui.label(this, show(st, key, unit), 14, Ui.WHITE, true);
         v.setGravity(Gravity.CENTER);
+        v.setSingleLine(true);
+        if (android.os.Build.VERSION.SDK_INT >= 26) v.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         s.addView(m);
         s.addView(v, new LinearLayout.LayoutParams(0, -2, 1));
         s.addView(p);
@@ -247,6 +249,12 @@ public class WorkoutActivity extends Activity {
         return s;
     }
 
+    /** У рекордного подхода вместо номера показываем кубок. */
+    private void showNum(TextView num, View trophy, boolean pr) {
+        num.setVisibility(pr ? View.GONE : View.VISIBLE);
+        trophy.setVisibility(pr ? View.VISIBLE : View.GONE);
+    }
+
     private void styleCheck(TextView c, boolean done) {
         c.setBackground(Ui.shape(this, done ? Ui.ACCENT : Ui.SOFT, 20));
         c.setTextColor(done ? Color.BLACK : Ui.DIM);
@@ -257,11 +265,16 @@ public class WorkoutActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
-        final TextView num = Ui.label(this, st.optBoolean("pr") ? "" : String.valueOf(j + 1), 14, Ui.DIM, true);
+        final TextView num = Ui.label(this, String.valueOf(j + 1), 14, Ui.DIM, true);
         num.setGravity(Gravity.CENTER);
-        row.addView(num, new LinearLayout.LayoutParams(Ui.dp(this, 26), -2));
+        final View trophy = com.fitlife.app.Icons.view(this, "trophy", 20);
+        android.widget.FrameLayout numBox = new android.widget.FrameLayout(this);
+        numBox.addView(num, new android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+        numBox.addView(trophy, new android.widget.FrameLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20), Gravity.CENTER));
+        showNum(num, trophy, st.optBoolean("pr"));
+        row.addView(numBox, new LinearLayout.LayoutParams(Ui.dp(this, 26), -2));
         double ws = Store.p(this).getFloat("wstep", 2.5f);
-        LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, -2, 1.3f), b = new LinearLayout.LayoutParams(0, -2, 1f);
+        LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, -2, 1f), b = new LinearLayout.LayoutParams(0, -2, 1f);
         a.rightMargin = Ui.dp(this, 6);
         b.rightMargin = Ui.dp(this, 6);
         row.addView(stepper(st, "w", ws, "кг"), a);
@@ -277,7 +290,7 @@ public class WorkoutActivity extends Activity {
             else Store.put(st, "pr", false);
             Store.save(this, db);
             styleCheck(chk, now);
-            num.setText(st.optBoolean("pr") ? "" : String.valueOf(j + 1));
+            showNum(num, trophy, st.optBoolean("pr"));
             updStats();
         });
         row.setOnLongClickListener(v -> {

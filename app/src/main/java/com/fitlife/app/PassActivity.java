@@ -1,8 +1,12 @@
 package com.fitlife.app;
 
 import android.app.Activity;
+import android.Manifest;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.app.TimePickerDialog;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.InputType;
@@ -14,10 +18,13 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Calendar;
+import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 
 public class PassActivity extends Activity {
-    private static final int RED = 0xFFFF453A, ORANGE = 0xFFFF9F0A;
+    private static final int RED = 0xFFFF453A, ORANGE = 0xFFFF9F0A, REQ_LOC = 77;
+    private TextView gymInfo;
+    private Runnable afterPerm;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -114,7 +121,80 @@ public class PassActivity extends Activity {
         root.addView(lc, Ui.lp(this, 12));
         Ui.fadeIn(lc, idx++);
 
+        // ---- Дорога в зал ----
+        LinearLayout gc = Ui.card(this);
+        gc.addView(Ui.label(this, "Дорога в зал", 13, Ui.DIM, true));
+        gc.addView(Ui.label(this, Gym.hasTime(this) ? "Тренировка в " + Gym.timeStr(Gym.hour(this), Gym.minute(this)) : "Время тренировки не выбрано", 22, Gym.hasTime(this) ? Ui.WHITE : Ui.DIM, true), Ui.lp(this, 4));
+        Button timeBtn = Ui.small(this, Gym.hasTime(this) ? "Изменить время" : "Выбрать время", Ui.SOFT, Ui.WHITE);
+        gc.addView(timeBtn, Ui.lp(this, 8));
+        timeBtn.setOnClickListener(x -> pickGymTime());
+        gc.addView(Ui.label(this, Gym.hasPlace(this) ? "Зал запомнен ✓" : "Место зала ещё не запомнено", 14, Ui.WHITE, false), Ui.lp(this, 14));
+        final Button placeBtn = Ui.button(this, "Запомнить, где зал", Ui.SOFT, Ui.WHITE);
+        gc.addView(placeBtn, Ui.lp(this, 6));
+        gc.addView(Ui.label(this, "Нажмите, когда находитесь в зале.", 12, Ui.DIM, false), Ui.lp(this, 4));
+        final Button routeBtn = Ui.button(this, "Рассчитать дорогу", Ui.ACCENT, Color.BLACK);
+        gc.addView(routeBtn, Ui.lp(this, 14));
+        gymInfo = Ui.label(this, "", 15, Ui.ACCENT, true);
+        gc.addView(gymInfo, Ui.lp(this, 10));
+        gc.addView(Ui.label(this, "Расстояние считается по GPS: прямая линия плюс 30% на повороты, шаг 5 км/ч и запас 5 минут. Интернет не нужен.", 12, Ui.DIM, false), Ui.lp(this, 8));
+        root.addView(gc, Ui.lp(this, 12));
+        Ui.fadeIn(gc, idx++);
+        placeBtn.setOnClickListener(x -> locate(placeBtn, "Запомнить, где зал", loc -> {
+            Gym.setPlace(this, loc.getLatitude(), loc.getLongitude());
+            int acc = loc.hasAccuracy() ? Math.round(loc.getAccuracy()) : -1;
+            Toast.makeText(this, acc > 150 ? "Зал запомнен, но точность низкая (±" + acc + " м). Лучше повторить на улице у входа." : "Зал запомнен", Toast.LENGTH_LONG).show();
+            recreate();
+        }));
+        routeBtn.setOnClickListener(x -> {
+            if (!Gym.hasPlace(this)) {
+                Toast.makeText(this, "Сначала запомните, где зал: нажмите кнопку, когда будете в нём", Toast.LENGTH_LONG).show();
+                return;
+            }
+            locate(routeBtn, "Рассчитать дорогу", loc -> {
+                float m = Gym.distance(this, loc);
+                if (m < 80f) { gymInfo.setText("Вы уже рядом с залом"); return; }
+                String s = "До зала ≈ " + Gym.distStr(m) + " · пешком ≈ " + Gym.walkMinutes(m) + " мин";
+                String hint = Gym.leaveHint(this, m);
+                s += hint.isEmpty() ? "\nВыберите время тренировки, и я подскажу, когда выходить." : "\n" + hint;
+                gymInfo.setText(s);
+            });
+        });
+
         setContentView(sv);
+    }
+
+    private void pickGymTime() {
+        int h = Gym.hasTime(this) ? Gym.hour(this) : 18, m = Gym.hasTime(this) ? Gym.minute(this) : 0;
+        new TimePickerDialog(this, (tp, hh, mm) -> { Gym.setTime(this, hh, mm); recreate(); }, h, m, true).show();
+    }
+
+    /** Определяет положение по GPS (при необходимости сначала просит разрешение) и отдаёт его в cb. */
+    private void locate(final Button btn, final String idle, final Consumer<Location> cb) {
+        if (!Gym.hasPerm(this)) {
+            afterPerm = () -> locate(btn, idle, cb);
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+            return;
+        }
+        btn.setEnabled(false);
+        btn.setText("Определяю местоположение…");
+        Gym.fix(this, loc -> {
+            btn.setEnabled(true);
+            btn.setText(idle);
+            if (loc == null) Toast.makeText(this, "Не удалось определить место. Включите GPS (геолокацию) и выйдите на открытое место.", Toast.LENGTH_LONG).show();
+            else cb.accept(loc);
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req != REQ_LOC) return;
+        Runnable r = afterPerm;
+        afterPerm = null;
+        boolean ok = false;
+        for (int g : res) if (g == PackageManager.PERMISSION_GRANTED) ok = true;
+        if (ok && r != null) r.run();
+        else Toast.makeText(this, "Без доступа к геолокации дорогу посчитать нельзя", Toast.LENGTH_LONG).show();
     }
 
     private void pickDate(long cur, LongConsumer cb) {

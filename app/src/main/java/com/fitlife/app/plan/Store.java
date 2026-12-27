@@ -60,10 +60,16 @@ public final class Store {
             "14:50-15:30 Русский язык | Рус.яз\n";
 
     public static class Schedule {
-        String id;
-        String name;
-        String type;
-        String text;
+        public String id;
+        public String name;
+        public String type;
+        public String text;
+    }
+
+    /** Сохраняет расписание и сразу обновляет все виджеты. */
+    public static void saveAndRefresh(Context c, Schedule s) {
+        save(c, s);
+        Widgets.updateAll(c);
     }
 
     public static SharedPreferences p(Context c) {

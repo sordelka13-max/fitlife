@@ -78,21 +78,24 @@ public class MainActivity extends Activity {
         root.addView(wk, Ui.lp(this, 14));
         Ui.fadeIn(wk, idx++);
 
-        // быстрый старт
-        root.addView(Ui.label(this, "Начать тренировку", 16, Ui.WHITE, true), Ui.lp(this, 20));
+        // быстрый старт: тренировки из программы зала
+        LinearLayout qh = new LinearLayout(this);
+        qh.setGravity(Gravity.CENTER_VERTICAL);
+        qh.addView(Ui.label(this, "Начать тренировку", 16, Ui.WHITE, true), new LinearLayout.LayoutParams(0, -2, 1));
+        TextView editProg = Ui.chip(this, "✎ Программа", false);
+        qh.addView(editProg);
+        root.addView(qh, Ui.lp(this, 20));
+        editProg.setOnClickListener(v -> com.fitlife.app.ProgramActivity.open(this));
         HorizontalScrollView hs = new HorizontalScrollView(this);
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = new LinearLayout(this);
         hs.addView(chips);
-        TextView free = Ui.chip(this, "Свободная", true);
-        chips.addView(free, chipLp());
-        free.setOnClickListener(v -> startWorkout("Тренировка", new String[0]));
-        String[] icons = {"", "", ""};
-        for (int i = 0; i < Store.TPL.length; i++) {
-            final String[] t = Store.TPL[i];
-            TextView c = Ui.chip(this, icons[i] + " " + t[0], false);
-            chips.addView(c, chipLp());
-            c.setOnClickListener(v -> startWorkout(t[0], t[1].split("\\|")));
+        chips.addView(startCard("Без плана", "Свободная", "Добавляйте упражнения по ходу тренировки", new String[0]), cardLp());
+        for (String[] t : program()) {
+            String[] ex = t[2].split("\\|");
+            StringBuilder pv = new StringBuilder();
+            for (int i = 0; i < Math.min(3, ex.length); i++) pv.append(i > 0 ? " · " : "").append(ex[i]);
+            chips.addView(startCard(t[0], t[1], ex.length + " упр.: " + pv + (ex.length > 3 ? "…" : ""), ex), cardLp());
         }
         root.addView(hs, Ui.lp(this, 8));
 
@@ -140,6 +143,47 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(com.fitlife.app.Nav.wrap(this, sv, 2));
+    }
+
+    private static final String[] DOW = {"ВС", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"};
+
+    /** Тренировки из программы зала, начиная с сегодняшнего дня: {день, название, упражнения через |}. */
+    private List<String[]> program() {
+        List<String[]> out = new java.util.ArrayList<>();
+        String text = com.fitlife.app.plan.Store.textFor(this, 0, com.fitlife.app.plan.Store.TYPE_GYM);
+        java.util.Map<Integer, com.fitlife.app.plan.Model.Workout> m = com.fitlife.app.plan.Model.parseGym(text);
+        int today = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;
+        for (int k = 0; k < 7; k++) {
+            int d = (today + k) % 7;
+            com.fitlife.app.plan.Model.Workout w = m.get(d);
+            if (w == null || w.ex.isEmpty()) continue;
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < w.ex.size(); i++) sb.append(i > 0 ? "|" : "").append(w.ex.get(i));
+            out.add(new String[]{DOW[d] + (k == 0 ? " · сегодня" : ""), w.subtitle, sb.toString()});
+        }
+        if (out.isEmpty()) for (String[] t : Store.TPL) out.add(new String[]{"Шаблон", t[0], t[1]});
+        return out;
+    }
+
+    private LinearLayout startCard(String tag, final String name, String info, final String[] ex) {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.label(this, tag, 11, Ui.ACCENT, true));
+        TextView nm = Ui.label(this, name, 16, Ui.WHITE, true);
+        nm.setMaxLines(2);
+        c.addView(nm, Ui.lp(this, 4));
+        TextView inf = Ui.label(this, info, 12, Ui.DIM, false);
+        inf.setMaxLines(3);
+        c.addView(inf, Ui.lp(this, 4));
+        Button go = Ui.small(this, "Старт", Ui.ACCENT, Color.BLACK);
+        c.addView(go, Ui.lp(this, 10));
+        go.setOnClickListener(v -> startWorkout(name, ex));
+        return c;
+    }
+
+    private LinearLayout.LayoutParams cardLp() {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(this, 200), -2);
+        p.rightMargin = Ui.dp(this, 10);
+        return p;
     }
 
     private LinearLayout.LayoutParams chipLp() {

@@ -30,6 +30,14 @@ public class EditScheduleActivity extends Activity {
             if (type == null) type = Store.TYPE_GYM;
         }
         boolean gym = Store.TYPE_GYM.equals(type);
+        if (gym && !getIntent().getBooleanExtra("text_mode", false)) {
+            // программа зала редактируется в визуальном редакторе
+            android.content.Intent go = new android.content.Intent(this, com.fitlife.app.ProgramActivity.class);
+            if (schedule != null) go.putExtra("id", schedule.id);
+            startActivity(go);
+            finish();
+            return;
+        }
 
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);

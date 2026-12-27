@@ -1,2 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">FitLife</string></resources>
+<resources>
+    <string name="app_name">FitLife</string>
+    <string name="sc_workout">Тренировка</string>
+    <string name="sc_workout_long">Начать тренировку</string>
+    <string name="sc_pass">Абонемент</string>
+    <string name="sc_pass_long">Абонемент и шкафчик</string>
+    <string name="sc_measure">Замеры</string>
+    <string name="sc_measure_long">Замеры и фото</string>
+</resources>

@@ -133,6 +133,7 @@ public class WorkoutActivity extends Activity {
     }
 
     private void buzz(long ms) {
+        if (!com.fitlife.app.Haptics.enabled(this)) return;
         try {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
@@ -315,7 +316,8 @@ public class WorkoutActivity extends Activity {
         if (hist > 0 && w > 0 && r > 0 && cur > Math.max(hist, sess) + 1e-9) {
             Store.put(st, "pr", true);
             Toast.makeText(this, "Новый рекорд: " + ex.optString("n") + " " + Store.fmt(w) + "×" + (int) r, Toast.LENGTH_LONG).show();
-            buzz(120);
+            com.fitlife.app.Haptics.success(this);
+            com.fitlife.app.Confetti.burst(this, 55);
             com.fitlife.app.pet.Pet.react(this, "pr");
         }
     }
@@ -456,6 +458,9 @@ public class WorkoutActivity extends Activity {
         l.addView(ok, Ui.lp(this, 16));
         final Dialog d = Ui.dialog(this, l);
         d.setCancelable(false);
+        if (d.getWindow() != null) d.getWindow().setDimAmount(0.3f);
+        com.fitlife.app.Haptics.success(this);
+        com.fitlife.app.Confetti.burst(this, 120);
         ok.setOnClickListener(v -> { d.dismiss(); finish(); });
     }
 }

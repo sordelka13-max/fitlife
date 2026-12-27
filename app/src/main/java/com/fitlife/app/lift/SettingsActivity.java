@@ -132,6 +132,17 @@ public class SettingsActivity extends Activity {
             sv2.setText(Store.fmt(n) + " кг");
         });
 
+        final TextView hp = Ui.chip(this, com.fitlife.app.Haptics.enabled(this) ? "Вкл" : "Выкл", com.fitlife.app.Haptics.enabled(this));
+        addRow(train, "Вибро-отклик", "Лёгкая вибрация при нажатиях, рекордах и конце тренировки", hp);
+        hp.setOnClickListener(v -> {
+            boolean on = !com.fitlife.app.Haptics.enabled(this);
+            Store.p(this).edit().putBoolean("haptic", on).apply();
+            hp.setText(on ? "Вкл" : "Выкл");
+            hp.setBackground(Ui.shape(this, on ? Ui.ACCENT : Ui.SOFT, 20));
+            hp.setTextColor(on ? 0xFF000000 : Ui.WHITE);
+            if (on) com.fitlife.app.Haptics.success(this);
+        });
+
         // ---- Данные ----
         LinearLayout data = section(root, "Данные");
         data.addView(Ui.label(this, "Удалит историю тренировок и добавленные упражнения. Программа и замеры останутся.", 12, Ui.DIM, false));

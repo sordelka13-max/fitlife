@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="workout"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/sc_workout"
+        android:shortcutLongLabel="@string/sc_workout_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.fitlife.app"
+            android:targetClass="com.fitlife.app.lift.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="pass"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/sc_pass"
+        android:shortcutLongLabel="@string/sc_pass_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.fitlife.app"
+            android:targetClass="com.fitlife.app.PassActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="measure"
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher"
+        android:shortcutShortLabel="@string/sc_measure"
+        android:shortcutLongLabel="@string/sc_measure_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.fitlife.app"
+            android:targetClass="com.fitlife.app.MeasureActivity" />
+    </shortcut>
+</shortcuts>

@@ -58,7 +58,10 @@ final class Ui {
     static void press(View v) {
         v.setOnTouchListener((x, e) -> {
             if (e.getAction() == MotionEvent.ACTION_DOWN) x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80).start();
-            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) x.animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
+            else if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) {
+                if (e.getAction() == MotionEvent.ACTION_UP) com.fitlife.app.Haptics.tick(x);
+                x.animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
+            }
             return false;
         });
     }

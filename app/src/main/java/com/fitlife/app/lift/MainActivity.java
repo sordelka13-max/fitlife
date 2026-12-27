@@ -170,10 +170,14 @@ public class MainActivity extends Activity {
         c.addView(Ui.label(this, tag, 11, Ui.ACCENT, true));
         TextView nm = Ui.label(this, name, 16, Ui.WHITE, true);
         nm.setMaxLines(2);
+        nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
         c.addView(nm, Ui.lp(this, 4));
         TextView inf = Ui.label(this, info, 12, Ui.DIM, false);
         inf.setMaxLines(3);
+        inf.setEllipsize(android.text.TextUtils.TruncateAt.END);
         c.addView(inf, Ui.lp(this, 4));
+        // пустое место прижимает кнопку к низу, поэтому все карточки одинаковые
+        c.addView(new android.view.View(this), new LinearLayout.LayoutParams(-1, 0, 1));
         Button go = Ui.small(this, "Старт", Ui.ACCENT, Color.BLACK);
         c.addView(go, Ui.lp(this, 10));
         go.setOnClickListener(v -> startWorkout(name, ex));
@@ -181,7 +185,7 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout.LayoutParams cardLp() {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(this, 200), -2);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Ui.dp(this, 200), Ui.dp(this, 212));
         p.rightMargin = Ui.dp(this, 10);
         return p;
     }

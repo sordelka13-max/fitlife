@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Профиль: читать по uid может любой вошедший пользователь, менять только владелец.
+    // Список всех профилей получить нельзя.
+    match /users/{uid} {
+      allow get: if request.auth != null;
+      allow create, update, delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Коды друзей: код -> uid. Читать по точному коду можно, перебирать список нельзя.
+    match /codes/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}

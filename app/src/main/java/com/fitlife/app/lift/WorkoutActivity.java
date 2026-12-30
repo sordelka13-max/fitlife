@@ -432,6 +432,7 @@ public class WorkoutActivity extends Activity {
         Store.put(ses, "ex", out);
         Store.put(ses, "end", System.currentTimeMillis());
         Store.save(this, db);
+        com.fitlife.app.Cloud.pushAsync(this);
         com.fitlife.app.pet.Pet.react(this, "workout_done");
         long min = Math.max(1, (ses.optLong("end") - ses.optLong("id")) / 60000);
         LinearLayout l = Ui.sheet(this);

@@ -66,7 +66,8 @@ public class MoreActivity extends Activity {
         row("dumbbell", "Программа тренировок", "дни недели и упражнения, виджеты и старт тренировки берут её отсюда", "Изменить", () -> ProgramActivity.open(this));
         row("dumbbell", "Абонемент и шкафчик", Pass.summary(this) + (Pass.locker(this).isEmpty() ? "" : " · шкафчик " + Pass.locker(this)), "Открыть", () -> startActivity(new Intent(this, PassActivity.class)));
         row("paw", "Питомец и образы", "монеты за рекорды, покупка образов", "Открыть", () -> startActivity(new Intent(this, PetActivity.class)));
-        row("users", "Друзья", "таблица лидеров по кодам", "Открыть", () -> startActivity(new Intent(this, FriendsActivity.class)));
+        row("users", "Друзья онлайн", "аккаунт, коды друзей и таблица лидеров", "Открыть", () -> startActivity(new Intent(this, LeaderboardActivity.class)));
+        row("users", "Друзья без аккаунта", "обмен кодами вручную, работает без интернета", "Открыть", () -> startActivity(new Intent(this, FriendsActivity.class)));
         row("dumbbell", "План недели и шаблоны", "расписание тренировок, свои виджеты", "Открыть", () -> startActivity(new Intent(this, com.fitlife.app.plan.MainActivity.class)));
         row("scale", "Вес тела", "запись и график", "Открыть", () -> startActivity(new Intent(this, BodyActivity.class)));
         row("scale", "Замеры и фото", "грудь, талия, бёдра, бицепс и фото до/после", "Открыть", () -> startActivity(new Intent(this, MeasureActivity.class)));
